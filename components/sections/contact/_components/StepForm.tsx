@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowRight, ArrowLeft, Loader2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import { track } from "@/lib/analytics";
 import { isValidEmail } from "@/lib/validators";
 
 interface FormData {
@@ -106,6 +107,7 @@ export const StepForm = () => {
   const handleNext = () => {
     if (!validateStep()) return;
     if (currentStep < STEPS.length - 1) {
+      track("contact_step_completed", { step: currentStepConfig.id });
       setCurrentStep((prev) => prev + 1);
     } else {
       handleSubmit();
@@ -128,6 +130,7 @@ export const StepForm = () => {
 
   const handleSubmit = async () => {
     if (!validateStep()) return;
+    track("contact_submit_started");
     setIsSubmitting(true);
     setError(null);
 
@@ -144,11 +147,13 @@ export const StepForm = () => {
         throw new Error(data.error || "Failed to send message");
       }
 
+      track("contact_submit_succeeded");
       setIsSubmitted(true);
       toast.success("Message sent successfully! 🚀", {
         description: "Your message has landed in my inbox. I'll reply soon!",
       });
     } catch (err) {
+      track("contact_submit_failed");
       const errorMessage =
         err instanceof Error ? err.message : "Something went wrong";
       setError(errorMessage);

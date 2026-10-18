@@ -18,9 +18,10 @@ import { FaApple } from "react-icons/fa6";
 import { toast } from "sonner";
 
 import { MenuDropdown, type MenuItem } from "./MenuDropdown";
-import { ControlCenter } from "./ControlCenter";
-import { NotificationCenter } from "./NotificationCenter";
-import { SpotlightSearch } from "./SpotlightSearch";
+import dynamic from "next/dynamic";
+const ControlCenter = dynamic(() => import("./ControlCenter").then((m) => m.ControlCenter));
+const NotificationCenter = dynamic(() => import("./NotificationCenter").then((m) => m.NotificationCenter));
+const SpotlightSearch = dynamic(() => import("./SpotlightSearch").then((m) => m.SpotlightSearch));
 import { NowPlaying, Equalizer } from "./NowPlaying";
 import { useMusicStore } from "@/store/musicStore";
 import { useWindowStore } from "@/store/windowStore";
@@ -104,7 +105,7 @@ export const MenuBar = () => {
       setTimeShort(clock);
     };
     update();
-    const interval = setInterval(update, 1000);
+    const interval = setInterval(update, 30_000);
     return () => clearInterval(interval);
   }, []);
 
@@ -514,22 +515,28 @@ export const MenuBar = () => {
       </motion.div>
 
       {/* ── Overlays ── */}
+      {panel === "control" && (
       <ControlCenter
         open={panel === "control"}
         onClose={() => setPanel("none")}
       />
+      )}
+      {panel === "notifications" && (
       <NotificationCenter
         open={panel === "notifications"}
         onClose={() => setPanel("none")}
       />
+      )}
       <NowPlaying
         open={panel === "music"}
         onClose={() => setPanel("none")}
       />
+      {spotlightOpen && (
       <SpotlightSearch
         open={spotlightOpen}
         onClose={() => setSpotlightOpen(false)}
       />
+      )}
     </>
   );
 };

@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import type Lenis from "lenis";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -16,6 +17,7 @@ export const scrollToSection = (id: string) => {
   if (typeof window === "undefined") return;
   const el = document.getElementById(id);
   if (!el) return;
+  track("section_navigated", { section: id });
 
   const lenis = getLenis();
   if (lenis) {

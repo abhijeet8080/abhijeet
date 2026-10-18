@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { create } from "zustand";
 
 export type WindowType = "terminal" | "settings" | "browser" | "project";
@@ -41,6 +42,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
   spawnCount: 0,
 
   openWindow: (id, type, title, props) => {
+    track("app_opened", { app: type });
     const { windows, topZIndex, spawnCount } = get();
     const newZIndex = topZIndex + 1;
 

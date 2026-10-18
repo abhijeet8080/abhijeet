@@ -238,6 +238,7 @@ export const TerminalWindow = () => {
 
   return (
     <div
+      data-analytics-private
       className="flex h-full flex-col bg-[#0D0D0F]/95 font-mono"
       onClick={() => inputRef.current?.focus()}
     >

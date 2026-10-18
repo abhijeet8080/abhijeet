@@ -50,6 +50,7 @@ export const WorkCard = ({
   return (
     <CometCard rotateDepth={8} translateDepth={8} className="h-full w-full">
       <motion.div
+        data-analytics-project={slug || name}
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-60px" }}

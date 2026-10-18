@@ -3,11 +3,12 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { constructMetadata, generateBreadcrumbJsonLd } from "@/lib/seo";
 import { PAGE_SEO } from "@/constant/seo";
+import { AnalyticsPreference } from "@/components/analytics/AnalyticsPreference";
 import { profile } from "@/constant";
 
 export const metadata: Metadata = constructMetadata(PAGE_SEO.privacy);
 
-const LAST_UPDATED = "2026-08-23";
+const LAST_UPDATED = "2026-10-18";
 
 export default function PrivacyPage() {
   const jsonLd = generateBreadcrumbJsonLd([
@@ -51,9 +52,8 @@ export default function PrivacyPage() {
             <p className="mt-2 max-w-2xl text-base leading-relaxed text-foreground/80">
               abhijeetkadam.in is the personal portfolio of {profile.name.full},
               a Next.js application deployed on Vercel. It has no user
-              accounts, no e-commerce, and no third-party advertising or
-              analytics scripts. This policy covers the one place the site
-              collects anything from you: the contact form.
+              accounts, no e-commerce, and no third-party advertising. This
+              policy covers contact submissions and optional usage analytics.
             </p>
           </section>
 
@@ -64,10 +64,9 @@ export default function PrivacyPage() {
             <p className="mt-2 max-w-2xl text-base leading-relaxed text-foreground/80">
               Submitting the contact form on the homepage sends your name,
               email address, stated reason for contacting, and message
-              directly to {profile.email} via an outbound SMTP email — the
-              same as sending a regular email. Nothing you submit is written
-              to a database, stored in a file, or shared with any third
-              party. If email delivery fails, the submission is discarded and
+              to {profile.email} via the configured email provider. Form contents
+              are not sent to analytics or saved in an application database.
+              If email delivery fails, the submission is discarded and
               not retried or logged anywhere beyond a server error log used
               only for debugging delivery failures.
             </p>
@@ -78,12 +77,19 @@ export default function PrivacyPage() {
               Cookies & tracking
             </h2>
             <p className="mt-2 max-w-2xl text-base leading-relaxed text-foreground/80">
-              This site does not set cookies, does not use any analytics or
-              advertising pixels, and does not fingerprint or track visitors
-              across sessions. Your choice of desktop wallpaper in the site&apos;s
-              interactive OS shell is stored only in your browser&apos;s local
-              storage, on your device, and is never transmitted anywhere.
+              When configured, PostHog receives page views, section views,
+              public link and button clicks, contact-form completion events,
+              and performance measurements. IP-based location is approximate
+              and can be affected by VPNs. PostHog processes network information
+              to derive country and city; we do not request your device location
+              or identify you by name. Form values and terminal input are
+              excluded. Session replay and automatic text capture are disabled.
+              Analytics identifiers are stored in session storage; no analytics
+              cookies are configured. Your opt-out preference and desktop
+              settings are stored locally in your browser. Do Not Track and
+              Global Privacy Control disable collection.
             </p>
+            <AnalyticsPreference />
           </section>
 
           <section>
@@ -112,9 +118,8 @@ export default function PrivacyPage() {
               Contact & data requests
             </h2>
             <p className="mt-2 max-w-2xl text-base leading-relaxed text-foreground/80">
-              Since nothing is stored beyond the initial email delivery,
-              there&apos;s nothing to export or delete on this end. If you have
-              questions about this policy, reach out at{" "}
+              For questions about contact emails, usage analytics, or data
+              requests, reach out at{" "}
               <a
                 href={`mailto:${profile.email}`}
                 className="text-accent hover:underline"

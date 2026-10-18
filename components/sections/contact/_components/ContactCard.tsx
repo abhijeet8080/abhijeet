@@ -27,7 +27,7 @@ export const ContactCard = () => {
           </h3>
 
           <div className="w-full md:w-auto md:min-w-85">
-            <StepForm />
+            <div data-analytics-private><StepForm /></div>
           </div>
         </div>
 

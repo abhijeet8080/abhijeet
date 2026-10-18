@@ -140,7 +140,7 @@ export const DesktopWallpaper = () => {
         />
       )}
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={wallpaper.id}
           initial={{ opacity: 0 }}

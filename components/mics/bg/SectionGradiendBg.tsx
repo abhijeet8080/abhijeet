@@ -2,7 +2,9 @@
 
 import React, { useRef } from "react";
 import { useInView } from "motion/react";
-import { GrainGradient } from "@paper-design/shaders-react";
+import dynamic from "next/dynamic";
+import { useAnimatedGraphics } from "@/hooks/useAnimatedGraphics";
+const GrainGradient = dynamic(() => import("@paper-design/shaders-react").then((m) => m.GrainGradient), { ssr: false });
 
 export interface SectionGradiendBgProps {
   colors: string[];
@@ -33,6 +35,7 @@ export function SectionGradiendBg({
   noise = 0.25,
   className,
 }: SectionGradiendBgProps) {
+  const animatedGraphics = useAnimatedGraphics();
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Viewport trigger: Mount WebGL canvas ONLY when in viewport to save WebGL contexts
@@ -43,7 +46,7 @@ export function SectionGradiendBg({
       ref={containerRef}
       className={`absolute inset-0 overflow-hidden pointer-events-none ${className || ""}`}
     >
-      {isInView ? (
+      {isInView && animatedGraphics ? (
         <GrainGradient
           style={{ height: "100%", width: "100%" }}
           colorBack="#000000"

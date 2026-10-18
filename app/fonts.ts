@@ -14,11 +14,13 @@ export const serif = Instrument_Serif({
 });
 
 export const mono = Geist_Mono({
+  preload: false,
   variable: "--font-mono",
   subsets: ["latin"],
 });
 
 export const heading = localFont({
+  preload: false,
   src: [
     {
       path: "../assets/fonts/nasalization.otf",
@@ -31,6 +33,7 @@ export const heading = localFont({
 });
 
 export const signature = localFont({
+  preload: false,
   src: [
     {
       path: "../assets/fonts/bastliga-one.otf",

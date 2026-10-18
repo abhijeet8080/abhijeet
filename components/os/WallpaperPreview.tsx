@@ -1,7 +1,10 @@
 "use client";
 
 import type { RefObject } from "react";
-import { GrainGradient } from "@paper-design/shaders-react";
+import Image from "next/image";
+import { useAnimatedGraphics } from "@/hooks/useAnimatedGraphics";
+import dynamic from "next/dynamic";
+const GrainGradient = dynamic(() => import("@paper-design/shaders-react").then((m) => m.GrainGradient), { ssr: false });
 import type { Wallpaper } from "@/constant/wallpapers";
 
 interface WallpaperPreviewProps {
@@ -31,13 +34,18 @@ export const WallpaperPreview = ({
   onMediaReady,
   mode = "full",
 }: WallpaperPreviewProps) => {
+  const animatedGraphics = useAnimatedGraphics();
+
   if (wallpaper.type === "image" && wallpaper.src) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
+      <Image
         ref={(el) => {
           if (mediaRef) mediaRef.current = el;
         }}
+        fill
+        sizes={mode === "static" ? "240px" : "100vw"}
+        loading={mode === "static" ? "lazy" : "eager"}
+        fetchPriority={mode === "static" ? "low" : "high"}
         src={wallpaper.src}
         alt={wallpaper.name}
         className="h-full w-full object-cover"
@@ -63,7 +71,7 @@ export const WallpaperPreview = ({
     );
   }
 
-  if (mode === "static") {
+  if (mode === "static" || !animatedGraphics) {
     const colors = wallpaper.colors ?? [];
     return (
       <div

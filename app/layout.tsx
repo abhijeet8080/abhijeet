@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+import { PortfolioAnalytics } from "@/components/analytics/PortfolioAnalytics";
 import { cn } from "@/lib/utils";
 import { main, heading, signature, mono, serif } from "@/app/fonts";
-import { PreLoader } from "@/components/mics";
 import { SmoothScrollProvider } from "@/components/common";
 import { Toaster } from "@/components/ui/sonner";
 import { DesktopWallpaper } from "@/components/os/DesktopWallpaper";
@@ -65,7 +65,6 @@ export default function RootLayout({
       </head>
       <body className="flex min-h-full flex-col">
         <SmoothScrollProvider>
-          <PreLoader />
           <DesktopWallpaper />
           <MenuBar />
           <div
@@ -77,6 +76,7 @@ export default function RootLayout({
           <WindowManager />
           <Dock />
           <Toaster />
+          {process.env.NEXT_PUBLIC_POSTHOG_KEY && <PortfolioAnalytics />}
         </SmoothScrollProvider>
       </body>
     </html>

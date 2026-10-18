@@ -8,8 +8,9 @@ import {
   LockScreen,
   SleepOverlay,
 } from "./SystemOverlays";
-import { TerminalWindow } from "@/components/windows/TerminalWindow";
-import { SettingsWindow } from "@/components/windows/SettingsWindow";
+import dynamic from "next/dynamic";
+const TerminalWindow = dynamic(() => import("@/components/windows/TerminalWindow").then((m) => m.TerminalWindow));
+const SettingsWindow = dynamic(() => import("@/components/windows/SettingsWindow").then((m) => m.SettingsWindow));
 
 /**
  * Renders every open window plus the global system overlays.
