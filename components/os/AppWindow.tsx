@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import {
   motion,
   useAnimationControls,
   useDragControls,
+  useReducedMotion,
 } from "motion/react";
-import { Minus, Plus, X } from "lucide-react";
+import { FolderClosed, Maximize2, Minimize2, Minus, Settings2, SquareTerminal, X } from "lucide-react";
 import { useWindowStore, type AppWindowData } from "@/store/windowStore";
 import { playPop } from "@/lib/sounds";
 import { OS_EASE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import styles from "./WindowSurface.module.css";
 
 interface AppWindowProps {
   win: AppWindowData;
@@ -20,6 +22,11 @@ interface AppWindowProps {
 }
 
 const MENU_BAR_HEIGHT = 28; // h-7
+const WINDOW_ICONS = {
+  finder: FolderClosed,
+  settings: Settings2,
+  terminal: SquareTerminal,
+};
 
 export const AppWindow = ({
   win,
@@ -38,66 +45,35 @@ export const AppWindow = ({
   const controls = useAnimationControls();
   const dragControls = useDragControls();
   const isActive = useWindowStore((s) => s.activeWindowId === win.id);
-  const mounted = useRef(false);
+  const reduceMotion = useReducedMotion();
 
-  // Mount animation
   useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true;
-      controls.start({
-        opacity: 1,
-        scale: 1,
-        y: 0,
-        transition: { duration: 0.28, ease: OS_EASE },
-      });
-    }
-  }, [controls]);
+    const transition = { duration: reduceMotion ? 0 : 0.25, ease: OS_EASE };
 
-  // Close animation → destroy
-  useEffect(() => {
     if (win.isClosing) {
       playPop();
-      controls
-        .start({
-          opacity: 0,
-          scale: 0.92,
-          y: 12,
-          transition: { duration: 0.2, ease: OS_EASE },
-        })
+      void controls.start({ opacity: 0, scale: 0.92, y: 12, transition })
         .then(() => destroyWindow(win.id));
-    }
-  }, [win.isClosing, controls, destroyWindow, win.id]);
-
-  // Minimize / restore animation
-  useEffect(() => {
-    if (!mounted.current) return;
-    if (win.isMinimized) {
+    } else if (win.isMinimized) {
       playPop();
-      controls.start({
-        opacity: 0,
-        scale: 0.4,
-        y: 320,
-        transition: { duration: 0.25, ease: OS_EASE },
-      });
+      void controls.start({ opacity: 0, scale: 0.4, y: 320, transition });
     } else {
-      controls.start({
-        opacity: 1,
-        scale: 1,
-        y: 0,
-        transition: { duration: 0.25, ease: OS_EASE },
-      });
+      void controls.start({ opacity: 1, scale: 1, y: 0, transition });
     }
-  }, [win.isMinimized, controls]);
+  }, [controls, destroyWindow, reduceMotion, win.id, win.isClosing, win.isMinimized]);
 
   const cascade = win.spawnIndex * 28;
 
   const isDismissed = win.isMinimized || win.isClosing;
+  const left = `calc(50% - ${width / 2}px + ${cascade - 56}px)`;
+  const top = `calc(50% - ${height / 2}px + ${cascade - 70}px)`;
+  const TitleIcon = WINDOW_ICONS[win.type as keyof typeof WINDOW_ICONS];
+  const ZoomIcon = win.isMaximized ? Minimize2 : Maximize2;
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.9, y: 24 }}
-      animate={controls}
       drag={!win.isMaximized}
+      transformTemplate={win.isMaximized ? () => "none" : undefined}
       dragListener={false}
       dragControls={dragControls}
       dragMomentum={false}
@@ -110,88 +86,76 @@ export const AppWindow = ({
         zIndex: win.zIndex,
         left: win.isMaximized
           ? 0
-          : `max(8px, calc(50% - ${width / 2}px + ${cascade - 56}px))`,
+          : `clamp(8px, ${left}, max(8px, calc(100vw - ${width + 8}px)))`,
         top: win.isMaximized
           ? MENU_BAR_HEIGHT
-          : `max(${MENU_BAR_HEIGHT + 8}px, calc(50% - ${height / 2}px + ${cascade - 70}px))`,
+          : `clamp(${MENU_BAR_HEIGHT + 8}px, ${top}, max(${MENU_BAR_HEIGHT + 8}px, calc(100dvh - ${height + 64}px)))`,
         width: win.isMaximized ? "100%" : `min(${width}px, calc(100vw - 16px))`,
         height: win.isMaximized
           ? `calc(100dvh - ${MENU_BAR_HEIGHT}px)`
           : `min(${height}px, calc(100dvh - 100px))`,
         maxWidth: "100vw",
       }}
-      className={cn(
-        "fixed flex flex-col overflow-hidden border bg-[#161617]/95 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)] backdrop-blur-xl",
-        win.isMaximized
-          ? "rounded-none border-white/5"
-          : "rounded-xl border-white/10",
-        isActive ? "border-white/20" : "border-white/10",
-        isDismissed && "pointer-events-none"
-      )}
+      className={cn("fixed", isDismissed && "pointer-events-none")}
     >
-      {/* Title bar / drag handle */}
-      <div
-        onPointerDown={(e) => {
-          focusWindow(win.id);
-          if (!win.isMaximized) dragControls.start(e);
-        }}
-        className="relative flex h-9 shrink-0 cursor-default items-center border-b border-white/5 px-3 select-none"
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, scale: 0.9, y: 24 }}
+        animate={controls}
+        className={cn(
+          styles.window,
+          "flex h-full flex-col overflow-hidden",
+          win.isMaximized && styles.maximized,
+          isActive && styles.active,
+        )}
       >
-        {/* Traffic lights */}
-        <div className="group flex items-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              closeWindow(win.id);
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            className="relative flex h-3 w-3 items-center justify-center rounded-full bg-[#FF5F57] transition-colors"
-            aria-label="Close"
-          >
-            <span className="absolute -inset-2 rounded-full" aria-hidden />
-            <X className="h-2 w-2 text-black/60 opacity-0 group-hover:opacity-100" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              minimizeWindow(win.id);
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            className="relative flex h-3 w-3 items-center justify-center rounded-full bg-[#FEBC2E] transition-colors"
-            aria-label="Minimize"
-          >
-            <span className="absolute -inset-2 rounded-full" aria-hidden />
-            <Minus className="h-2 w-2 text-black/60 opacity-0 group-hover:opacity-100" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              maximizeWindow(win.id);
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            className="relative flex h-3 w-3 items-center justify-center rounded-full bg-[#28C840] transition-colors"
-            aria-label="Zoom"
-          >
-            <span className="absolute -inset-2 rounded-full" aria-hidden />
-            <Plus className="h-2 w-2 text-black/60 opacity-0 group-hover:opacity-100" />
-          </button>
+        <div
+          onPointerDown={(event) => {
+            if (!win.isMaximized) dragControls.start(event);
+          }}
+          className={cn(styles.titlebar, "shrink-0 cursor-default select-none")}
+        >
+          <div className={styles.controls} onPointerDown={(event) => event.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => closeWindow(win.id)}
+              className={cn(styles.control, styles.close)}
+              aria-label="Close"
+            >
+              <span className={styles.light} aria-hidden>
+                <X size={9} strokeWidth={2.5} />
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => minimizeWindow(win.id)}
+              className={cn(styles.control, styles.minimize)}
+              aria-label="Minimize"
+            >
+              <span className={styles.light} aria-hidden>
+                <Minus size={9} strokeWidth={2.5} />
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => maximizeWindow(win.id)}
+              className={cn(styles.control, styles.zoom)}
+              aria-label={win.isMaximized ? "Restore window size" : "Zoom"}
+            >
+              <span className={styles.light} aria-hidden>
+                <ZoomIcon size={8} strokeWidth={2.5} />
+              </span>
+            </button>
+          </div>
+          <span className={styles.title}>
+            {TitleIcon && <TitleIcon className="size-3.5 shrink-0" aria-hidden />}
+            <span className="truncate">{win.title}</span>
+          </span>
         </div>
 
-        {/* Title */}
-        <span
-          className={cn(
-            "pointer-events-none absolute left-1/2 -translate-x-1/2 text-[13px] font-medium",
-            isActive ? "text-white/80" : "text-white/40"
-          )}
-        >
-          {win.title}
-        </span>
-      </div>
-
-      {/* Content */}
-      <div className="min-h-0 flex-1 overflow-hidden" data-lenis-prevent>
-        {children}
-      </div>
+        <div className={cn(styles.content, "min-h-0 flex-1 overflow-hidden")} data-lenis-prevent>
+          {children}
+        </div>
+      </motion.div>
     </motion.div>
   );
 };

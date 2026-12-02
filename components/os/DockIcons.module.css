@@ -1,0 +1,190 @@
+.frame {
+  display: grid;
+  height: 100%;
+  width: 100%;
+  place-items: center;
+  overflow: visible;
+}
+
+.tile {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 90%;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 25%;
+  background: linear-gradient(152deg, var(--icon-light), var(--icon-dark));
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 38%),
+    inset 0 1px 1px rgb(255 255 255 / 42%),
+    inset 0 0 0 1px rgb(255 255 255 / 16%);
+  color: #f9fbff;
+}
+
+.tile::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 10% 0%, rgb(255 255 255 / 34%), transparent 65%),
+    linear-gradient(0deg, rgb(0 0 0 / 15%), transparent 44%);
+  content: "";
+  pointer-events: none;
+}
+
+.glyph {
+  width: 56%;
+  height: auto;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 30%));
+}
+
+.finder {
+  --icon-light: #7cebfc;
+  --icon-dark: #3187e9;
+  color: #142e53;
+}
+
+.finder::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(140deg, #f4f9ff, #b6d5fa 85%);
+  clip-path: polygon(57% 0, 100% 0, 100% 100%, 53% 100%, 47% 74%, 51% 45%);
+  content: "";
+}
+
+.finderFace {
+  width: 96%;
+  height: auto;
+}
+
+.launchpad {
+  --icon-light: #5c6278;
+  --icon-dark: #1c2235;
+}
+
+.launchpadGrid {
+  display: grid;
+  width: 65%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8%;
+}
+
+.launchpadGrid > span {
+  aspect-ratio: 1;
+  border-radius: 28%;
+  background: linear-gradient(155deg, #a1dcff, #418bfa);
+  box-shadow: inset 0 1px rgb(255 255 255 / 24%), 0 1px 1px rgb(0 0 0 / 28%);
+}
+
+.launchpadGrid > span:nth-child(3n + 2) {
+  background: linear-gradient(155deg, #eab5ff, #946be7);
+}
+
+.launchpadGrid > span:nth-child(3n) {
+  background: linear-gradient(155deg, #a7f7db, #45aa9e);
+}
+
+.about {
+  --icon-light: #ac83e2;
+  --icon-dark: #533690;
+}
+
+.profileBadge {
+  display: grid;
+  width: 61%;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #f6eaff, #c4a4eb);
+  box-shadow: inset 0 1px rgb(255 255 255 / 70%), 0 2px 4px rgb(47 24 90 / 40%);
+  color: #573776;
+}
+
+.profileBadge svg {
+  width: 59%;
+  height: auto;
+}
+
+.experience {
+  --icon-light: #f8b775;
+  --icon-dark: #ac543c;
+}
+
+.experience .glyph {
+  fill: rgb(123 62 44 / 26%);
+}
+
+.code {
+  --icon-light: #337987;
+  --icon-dark: #153a54;
+  color: #c5fff1;
+}
+
+.mail {
+  --icon-light: color-mix(in srgb, var(--os-accent) 46%, #82e4ff);
+  --icon-dark: color-mix(in srgb, var(--os-accent) 66%, #1945aa);
+}
+
+.envelope {
+  color: #f4faff;
+  fill: rgb(188 221 255 / 58%);
+}
+
+.terminal {
+  --icon-light: #465164;
+  --icon-dark: #101621;
+  color: #dcffeb;
+}
+
+.settings {
+  --icon-light: #bdc9d6;
+  --icon-dark: #637088;
+}
+
+.gearRing {
+  display: grid;
+  width: 72%;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 50%;
+  background: repeating-conic-gradient(#c5d0df 0deg 10deg, #8e9aab 10deg 20deg);
+  box-shadow: inset 0 0 0 2px rgb(51 63 82 / 42%), 0 1px 4px rgb(27 36 51 / 40%);
+}
+
+.gearRing svg {
+  width: 75%;
+  height: auto;
+  border-radius: 50%;
+  background: #788799;
+}
+
+.trash {
+  position: relative;
+  width: 69%;
+  aspect-ratio: 0.84;
+  background: linear-gradient(95deg, #8693ab 1%, #e5eef8 21%, #9caec4 58%, #d0ddeb 90%);
+  clip-path: polygon(0 0, 100% 0, 89% 91%, 81% 100%, 19% 100%, 11% 91%);
+  border-radius: 12%;
+}
+
+.trash::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 26%;
+  border: 1px solid rgb(255 255 255 / 66%);
+  border-radius: 50%;
+  background: #68768d;
+  box-shadow: inset 0 2px 3px #333d50;
+  content: "";
+}
+
+.trash::after {
+  position: absolute;
+  inset: 27% 16% 10%;
+  background: repeating-linear-gradient(90deg, transparent 0 20%, rgb(56 78 103 / 27%) 24% 27%);
+  content: "";
+}

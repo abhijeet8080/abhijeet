@@ -1,0 +1,58 @@
+.icon {
+  --folder-color: color-mix(in srgb, var(--os-accent) 55%, #5acfff);
+  position: relative;
+  display: inline-block;
+  aspect-ratio: 5 / 4;
+  flex: none;
+  filter: drop-shadow(0 4px 4px rgb(0 0 0 / 23%));
+}
+
+.icon[data-tone="sky"] { --folder-color: #60caff; }
+.icon[data-tone="mint"] { --folder-color: #65d8ba; }
+.icon[data-tone="violet"] { --folder-color: #ae9aff; }
+.icon[data-tone="amber"] { --folder-color: #ffba68; }
+.icon[data-tone="rose"] { --folder-color: #f58fae; }
+
+.back,
+.paper,
+.front {
+  position: absolute;
+  display: block;
+}
+
+.back {
+  inset: 8% 5% 17%;
+  border-radius: 14% / 19%;
+  background: linear-gradient(
+    color-mix(in srgb, var(--folder-color) 72%, white),
+    color-mix(in srgb, var(--folder-color) 68%, #142946) 48%
+  );
+  clip-path: polygon(0 0, 38% 0, 49% 17%, 100% 17%, 100% 100%, 0 100%);
+}
+
+.paper {
+  inset: 28% 13% 28%;
+  border-radius: 9% / 15%;
+  background: color-mix(in srgb, var(--folder-color) 24%, white);
+  transform: rotate(-4deg);
+}
+
+.front {
+  inset: 33% 3% 8%;
+  display: grid;
+  place-items: center;
+  border-radius: 12% / 20%;
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--folder-color) 67%, white),
+    var(--folder-color) 48%,
+    color-mix(in srgb, var(--folder-color) 80%, #214577)
+  );
+  box-shadow: inset 0 1px rgb(255 255 255 / 53%), inset 0 -1px rgb(0 20 50 / 20%);
+  color: color-mix(in srgb, var(--folder-color) 28%, #162e50);
+}
+
+.front svg {
+  width: 24%;
+  height: auto;
+}

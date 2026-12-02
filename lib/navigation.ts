@@ -2,6 +2,7 @@
 
 import { track } from "@/lib/analytics";
 import type Lenis from "lenis";
+import { useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 const getLenis = (): Lenis | undefined =>
@@ -19,12 +20,9 @@ export const scrollToSection = (id: string) => {
   if (!el) return;
   track("section_navigated", { section: id });
 
-  const lenis = getLenis();
-  if (lenis) {
-    lenis.scrollTo(el, { offset: -28, duration: 1.4 });
-  } else {
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  const top = window.scrollY + el.getBoundingClientRect().top - 28;
+  const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1.4;
+  scrollToY(top, duration);
 };
 
 export const scrollToTop = () => {
@@ -44,26 +42,26 @@ export const scrollToY = (y: number, duration = 1.2) => {
 
   const lenis = getLenis();
   if (lenis) {
-    lenis.scrollTo(y, { duration });
+    lenis.scrollTo(y, { duration, immediate: duration === 0 });
   } else {
-    window.scrollTo({ top: y, behavior: "smooth" });
+    window.scrollTo({ top: y, behavior: duration === 0 ? "instant" : "smooth" });
   }
 };
 
 /**
  * Returns a handler that smooth-scrolls (via Lenis) to a homepage section
- * by id, navigating back to "/" first when on another route (e.g. /blog).
+ * by id, using its fragment when starting on another route.
  */
 export const useSectionNavigation = () => {
   const pathname = usePathname();
   const router = useRouter();
 
-  return (id: string) => {
+  return useCallback((id: string) => {
     if (pathname !== "/") {
-      router.push("/");
-      setTimeout(() => scrollToSection(id), 450);
+      track("section_navigated", { section: id });
+      router.push(`/#${encodeURIComponent(id)}`);
     } else {
       scrollToSection(id);
     }
-  };
+  }, [pathname, router]);
 };

@@ -1,7 +1,9 @@
 import { track } from "@/lib/analytics";
 import { create } from "zustand";
 
-export type WindowType = "terminal" | "settings" | "browser" | "project";
+export type WindowType = "terminal" | "settings" | "browser" | "project" | "finder";
+
+export const PROJECTS_WINDOW = ["finder", "finder", "Projects"] as const;
 
 export interface AppWindowData {
   id: string;
@@ -83,6 +85,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
   destroyWindow: (id) => {
     // Called by AppWindow after the exit animation completes
     set((state) => {
+      if (!state.windows[id]?.isClosing) return state;
       const newWindows = { ...state.windows };
       delete newWindows[id];
       return { windows: newWindows };

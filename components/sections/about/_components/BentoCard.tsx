@@ -1,37 +1,27 @@
 "use client";
 
-import { motion, useInView } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { SectionGradiendBg } from "../../../mics/bg/SectionGradiendBg";
 
 interface BentoCardProps {
   className?: string;
   children: ReactNode;
-  index?: number;
   gradientColors?: string[];
 }
 
 export const BentoCard = ({
   className,
   children,
-  index = 0,
   gradientColors,
 }: BentoCardProps) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const reduceMotion = useReducedMotion();
 
   return (
     <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 24 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-      whileHover={{ y: -4, scale: 1.005 }}
-      transition={{
-        duration: 0.6,
-        delay: index * 0.1,
-        ease: [0.16, 1, 0.3, 1],
-      }}
+      whileHover={reduceMotion ? undefined : { y: -4, scale: 1.005 }}
+      transition={{ duration: 0.2 }}
       className={cn(
         "group relative flex flex-col overflow-hidden rounded-[28px] border border-border bg-card p-6 shadow-2xl text-foreground transition-colors duration-300 hover:border-card-border-hover hover:shadow-accent/5",
         className,

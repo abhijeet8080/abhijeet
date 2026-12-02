@@ -3,9 +3,6 @@
 import {
   Check,
   FilePlus2,
-  Monitor,
-  Moon,
-  Volume2,
   Wallpaper as WallpaperIcon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -18,13 +15,7 @@ import {
 import { WallpaperPreview } from "@/components/os/WallpaperPreview";
 import { playPop } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
-
-const SIDEBAR_ITEMS = [
-  { name: "Wallpaper", icon: WallpaperIcon, active: true },
-  { name: "Displays", icon: Monitor, active: false },
-  { name: "Sound", icon: Volume2, active: false },
-  { name: "Focus", icon: Moon, active: false },
-];
+import styles from "@/components/os/WindowSurface.module.css";
 
 const WallpaperCard = ({ wallpaper }: { wallpaper: Wallpaper }) => {
   const currentId = useWallpaperStore((s) => s.currentId);
@@ -45,6 +36,8 @@ const WallpaperCard = ({ wallpaper }: { wallpaper: Wallpaper }) => {
 
   return (
     <button
+      type="button"
+      aria-pressed={isActive}
       onClick={handleSelect}
       className={cn(
         "group relative flex cursor-default flex-col items-center gap-1.5 rounded-xl p-1.5 transition-colors",
@@ -96,29 +89,16 @@ export const SettingsWindow = () => {
     WALLPAPERS[0];
 
   return (
-    <div className="flex h-full bg-[#1C1C1E]/95">
-      {/* Sidebar */}
-      <aside className="hidden w-44 shrink-0 flex-col gap-0.5 border-r border-white/5 bg-white/[0.03] p-2 sm:flex">
-        {SIDEBAR_ITEMS.map((item) => (
-          <div
-            key={item.name}
-            className={cn(
-              "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px]",
-              item.active ? "bg-os-accent/80 text-white" : "text-white/40"
-            )}
-          >
-            <item.icon className="h-3.5 w-3.5" />
-            {item.name}
-          </div>
-        ))}
+    <div className="flex h-full">
+      <aside className={cn(styles.sidebar, "hidden w-40 shrink-0 p-2.5 sm:block")}>
+        <div className={cn(styles.selection, "flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] font-medium")}>
+          <WallpaperIcon className="size-4 text-(--window-accent)" aria-hidden />
+          Wallpaper
+        </div>
       </aside>
 
-      {/* Main panel */}
-      <div className="flex-1 overflow-y-auto p-5">
-        <h2 className="text-lg font-semibold text-white/90">Wallpaper</h2>
-        <p className="mt-0.5 text-[12px] text-white/45">
-          Choose your desktop wallpaper — every thumbnail is a live preview.
-        </p>
+      <div className="min-w-0 flex-1 overflow-y-auto overscroll-contain bg-(--window-content) p-4 sm:p-5">
+        <h2 className="text-lg font-semibold">Wallpaper</h2>
 
         {/* Current wallpaper hero preview */}
         <div className="relative mt-4 h-40 w-full overflow-hidden rounded-xl border border-white/10 sm:h-48">
@@ -129,7 +109,7 @@ export const SettingsWindow = () => {
         </div>
 
         {/* All wallpapers */}
-        <div className="mt-4 text-[11px] font-semibold uppercase tracking-wider text-white/40">
+        <div className="mt-5 text-[13px] font-semibold text-(--window-muted)">
           All Wallpapers
         </div>
         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -138,15 +118,6 @@ export const SettingsWindow = () => {
           ))}
         </div>
 
-        <div className="mt-5 rounded-lg border border-white/10 bg-white/5 p-3 text-[11px] leading-relaxed text-white/45">
-          <span className="font-semibold text-white/60">Pro tip:</span> add your
-          own <span className="font-mono">.jpg</span> /{" "}
-          <span className="font-mono">.mp4</span> files to{" "}
-          <span className="font-mono">public/wallpapers/</span> and set{" "}
-          <span className="font-mono">available: true</span> in{" "}
-          <span className="font-mono">constant/wallpapers.ts</span> — the
-          preview appears here automatically.
-        </div>
       </div>
     </div>
   );

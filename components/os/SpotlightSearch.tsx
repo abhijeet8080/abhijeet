@@ -18,11 +18,10 @@ import {
   RotateCw,
 } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa6";
-import { useRouter, usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { useWindowStore } from "@/store/windowStore";
 import { useSystemStore } from "@/store/systemStore";
-import { scrollToSection } from "@/lib/navigation";
+import { useSectionNavigation } from "@/lib/navigation";
 import { playClick, playPop } from "@/lib/sounds";
 import { OS_MENU_TRANSITION } from "@/lib/motion";
 import { profile, socials } from "@/constant";
@@ -45,22 +44,20 @@ interface SpotItem {
 export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setQuery("");
+      setActiveIndex(0);
+    }
+  }
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
-  const pathname = usePathname();
+  const goSection = useSectionNavigation();
 
   const openWindow = useWindowStore((s) => s.openWindow);
   const lock = useSystemStore((s) => s.lock);
-
-  const goSection = (id: string) => {
-    if (pathname !== "/") {
-      router.push("/");
-      setTimeout(() => scrollToSection(id), 450);
-    } else {
-      scrollToSection(id);
-    }
-  };
 
   const items = useMemo<SpotItem[]>(
     () => [
@@ -148,8 +145,7 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
         },
       },
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pathname]
+    [goSection, lock, openWindow]
   );
 
   const filtered = useMemo(() => {
@@ -163,17 +159,8 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
   }, [items, query]);
 
   useEffect(() => {
-    if (open) {
-      setQuery("");
-      setActiveIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 30);
-    }
+    if (open) inputRef.current?.focus({ preventScroll: true });
   }, [open]);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query]);
-
 
   useEffect(() => {
     if (!open) return;
@@ -240,7 +227,10 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
                 <input
                   ref={inputRef}
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setActiveIndex(0);
+                  }}
                   placeholder="Spotlight Search"
                   className="w-full bg-transparent text-lg text-white outline-none placeholder:text-white/35"
                 />

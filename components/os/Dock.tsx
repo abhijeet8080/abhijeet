@@ -16,23 +16,20 @@ import {
   CodeIcon,
   ExperienceIcon,
   FinderIcon,
-  FolderIcon,
   LaunchpadIcon,
   MailIcon,
   SettingsIcon,
   TerminalIcon,
   TrashIcon,
 } from "./icons";
-import { useWindowStore, type WindowType } from "@/store/windowStore";
+import { FolderIcon } from "./FolderIcon";
+import { cn } from "@/lib/utils";
+import styles from "./DesktopChrome.module.css";
+import { PROJECTS_WINDOW, useWindowStore, type WindowType } from "@/store/windowStore";
 import { useSystemStore } from "@/store/systemStore";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { scrollToSection, scrollToTop } from "@/lib/navigation";
+import { useSectionNavigation } from "@/lib/navigation";
 import { playClick } from "@/lib/sounds";
-import { cn } from "@/lib/utils";
-import {
-  glassEffect,
-  GlassEffectContainer,
-} from "@/components/ui/liquid-glass";
 
 /** Grace period before hiding once the pointer leaves the dock/edge-zone — avoids flicker. */
 const HIDE_DELAY_MS = 350;
@@ -44,7 +41,6 @@ const SCROLL_PEEK_MS = 1600;
 type IconComponent = React.ComponentType<{ className?: string }>;
 
 type DockAction =
-  | { kind: "top" }
   | { kind: "scroll"; target: string }
   | { kind: "spotlight" }
   | { kind: "window"; id: string; type: WindowType; title: string }
@@ -60,7 +56,7 @@ interface DockApp {
 }
 
 const APPS: DockApp[] = [
-  { id: "finder", name: "Finder", icon: FinderIcon, action: { kind: "top" }, alwaysRunning: true },
+  { id: "finder", name: "Finder", icon: FinderIcon, action: { kind: "window", id: PROJECTS_WINDOW[0], type: PROJECTS_WINDOW[1], title: PROJECTS_WINDOW[2] }, alwaysRunning: true },
   { id: "launchpad", name: "Launchpad", icon: LaunchpadIcon, action: { kind: "spotlight" } },
   { id: "about", name: "About", icon: AboutIcon, action: { kind: "scroll", target: "about" } },
   { id: "experience", name: "Experience", icon: ExperienceIcon, action: { kind: "scroll", target: "experience" } },
@@ -86,14 +82,8 @@ const useMagnify = (
   return useSpring(widthSync, { mass: 0.1, stiffness: 220, damping: 14 });
 };
 
-/* .glassEffect() — regular variant, capsule shape (the skill's default). */
 const Tooltip = ({ label }: { label: string }) => (
-  <div
-    className={cn(
-      "pointer-events-none absolute -top-10 left-1/2 hidden -translate-x-1/2 px-2.5 py-1 text-[12px] font-medium whitespace-nowrap text-white/90 opacity-0 transition-opacity duration-150 group-hover:opacity-100 md:block",
-      glassEffect({ shape: "capsule" })
-    )}
-  >
+  <div className="pointer-events-none absolute -top-10 left-1/2 hidden -translate-x-1/2 rounded-lg border border-white/15 bg-[#252836]/95 px-2.5 py-1 text-[12px] font-medium whitespace-nowrap text-white/90 opacity-0 shadow-lg backdrop-blur-xl transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 md:block">
     {label}
   </div>
 );
@@ -124,13 +114,13 @@ const DockIcon = ({
         onClick={() => onActivate(app)}
         style={{ width: size, height: size }}
         whileTap={{ scale: 0.88 }}
-        className="cursor-default overflow-hidden"
+        className="grid cursor-default place-items-center rounded-xl"
         aria-label={app.name}
       >
-        <app.icon className="h-full w-full" />
+        <app.icon className="w-full" />
       </motion.button>
       <span
-        className={`absolute -bottom-1.5 h-1 w-1 rounded-full bg-white/90 shadow transition-opacity duration-300 ${
+        className={`absolute -bottom-[5px] h-[3px] w-[3px] rounded-full bg-white/90 shadow transition-opacity duration-300 ${
           isRunning ? "opacity-100" : "opacity-0"
         }`}
       />
@@ -191,6 +181,7 @@ export const Dock = () => {
   const mouseX = useMotionValue(Infinity);
   const isMobile = useIsMobile();
   const pathname = usePathname();
+  const goSection = useSectionNavigation();
   const isHome = pathname === "/";
   /** True while the hero section is on screen (only tracked on home). */
   const [heroInView, setHeroInView] = useState(true);
@@ -333,8 +324,7 @@ export const Dock = () => {
     playClick();
     const action = app.action;
 
-    if (action.kind === "top") return scrollToTop();
-    if (action.kind === "scroll") return scrollToSection(action.target);
+    if (action.kind === "scroll") return goSection(action.target);
     if (action.kind === "spotlight") return toggleSpotlight();
     if (action.kind === "trash") {
       toast("Trash is empty — your code is safe.");
@@ -343,7 +333,7 @@ export const Dock = () => {
 
     // Window apps: open / focus / minimize like macOS
     const win = windows[action.id];
-    if (!win || !win.isOpen) {
+    if (!win || !win.isOpen || win.isClosing) {
       openWindow(action.id, action.type, action.title);
     } else if (win.isMinimized || activeWindowId !== action.id) {
       focusWindow(action.id);
@@ -381,10 +371,7 @@ export const Dock = () => {
         transition={{ type: "spring", stiffness: 380, damping: 34 }}
         className="fixed bottom-2 left-1/2 z-[600] -translate-x-1/2"
       >
-        {/* GlassEffectContainer — one shared glass surface for all sibling
-            dock items (spacing = the group's merge distance). */}
-        <GlassEffectContainer
-          spacing={4}
+        <div
           onMouseEnter={() => {
             hoverRef.current = true;
             reveal();
@@ -395,10 +382,7 @@ export const Dock = () => {
             mouseX.set(Infinity);
           }}
           onMouseMove={(e) => mouseX.set(e.clientX)}
-          className={cn(
-            "flex max-w-[calc(100vw-12px)] items-end gap-[3px] overflow-x-auto rounded-[20px] px-1.5 py-1.5 md:gap-1 md:rounded-[24px]",
-            glassEffect({ shape: "none" })
-          )}
+          className={cn(styles.dock, "flex max-w-[calc(100vw-12px)] items-end gap-[3px] overflow-x-auto rounded-[18px] px-1.5 pt-1.5 pb-2 md:gap-1 md:overflow-visible md:rounded-[21px]")}
         >
           {APPS.map((app) => (
             <DockIcon
@@ -441,7 +425,7 @@ export const Dock = () => {
             iconSize={iconSize}
             onActivate={handleActivate}
           />
-        </GlassEffectContainer>
+        </div>
       </motion.div>
     </>
   );

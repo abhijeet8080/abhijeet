@@ -10,6 +10,7 @@ import {
 } from "./SystemOverlays";
 import dynamic from "next/dynamic";
 const TerminalWindow = dynamic(() => import("@/components/windows/TerminalWindow").then((m) => m.TerminalWindow));
+const ProjectsWindow = dynamic(() => import("@/components/windows/ProjectsWindow").then((m) => m.ProjectsWindow));
 const SettingsWindow = dynamic(() => import("@/components/windows/SettingsWindow").then((m) => m.SettingsWindow));
 
 /**
@@ -46,6 +47,12 @@ export const WindowManager = () => {
         .filter((win) => win.isOpen)
         .map((win) => {
           switch (win.type) {
+            case "finder":
+              return (
+                <AppWindow key={win.id} win={win} width={820} height={480}>
+                  <ProjectsWindow id={win.id} />
+                </AppWindow>
+              );
             case "terminal":
               return (
                 <AppWindow key={win.id} win={win} width={680} height={440}>

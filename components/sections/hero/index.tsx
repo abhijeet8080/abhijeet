@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { serif } from "@/app/fonts";
 import { profile } from "@/constant";
 import { RotatingTextHero } from "./_components/RotatingTextHero";
+import { DesktopProjects } from "@/components/os/DesktopProjects";
 import { ActionBtn } from "./_components/ActionBtn";
 
 export const HeroSection = () => {
@@ -24,6 +25,7 @@ export const HeroSection = () => {
       ref={containerRef}
       className="relative flex flex-col min-h-screen w-full items-center justify-center bg-transparent select-none text-primary overflow-hidden"
     >
+      <DesktopProjects />
       <motion.main
         style={{ opacity, scale, y }}
         className="relative w-full min-h-screen flex flex-col items-center justify-center overflow-hidden"

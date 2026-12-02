@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { OS_MENU_TRANSITION } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { glassEffect } from "@/components/ui/liquid-glass";
+import styles from "./DesktopChrome.module.css";
 
 export interface MenuItem {
   label?: string;
@@ -33,8 +33,8 @@ export const MenuDropdown = ({
           exit={{ opacity: 0, scale: 0.96, y: -4 }}
           transition={OS_MENU_TRANSITION}
           className={cn(
-            "absolute left-0 top-full z-50 mt-1 min-w-60 origin-top-left rounded-lg p-1",
-            glassEffect({ shape: "none" }),
+            styles.popover,
+            "absolute left-0 top-full z-50 mt-1.5 min-w-[220px] origin-top-left rounded-xl p-1.5",
             className
           )}
         >
@@ -44,13 +44,15 @@ export const MenuDropdown = ({
             ) : (
               <button
                 key={`${item.label}-${i}`}
+                type="button"
                 disabled={item.disabled}
                 onClick={item.action}
                 className={cn(
-                  "group flex w-full items-center justify-between gap-8 rounded-[5px] px-3 py-[3px] text-left text-[13px] select-none",
+                  styles.menuItem,
+                  "group flex min-h-7 w-full cursor-default items-center justify-between gap-6 rounded-[7px] px-2.5 text-left text-[13px] select-none",
                   item.disabled
-                    ? "cursor-default text-white/30"
-                    : "cursor-default text-white/90 hover:bg-os-accent hover:text-white"
+                    ? "text-white/35"
+                    : "text-white/95"
                 )}
               >
                 <span className="truncate">{item.label}</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Bluetooth,
@@ -20,10 +20,7 @@ import { TrackCover } from "./NowPlaying";
 import { playClick } from "@/lib/sounds";
 import { OS_MENU_TRANSITION } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import {
-  glassEffect,
-  GlassEffectContainer,
-} from "@/components/ui/liquid-glass";
+import styles from "./DesktopChrome.module.css";
 
 interface ControlCenterProps {
   open: boolean;
@@ -46,29 +43,23 @@ const ToggleCard = ({
   onToggle,
 }: ToggleCardProps) => (
   <button
+    type="button"
+    aria-pressed={active}
+    aria-label={label}
     onClick={() => {
       playClick();
       onToggle();
     }}
-    className={cn(
-      "flex cursor-default items-center gap-2.5 rounded-xl p-2.5 text-left",
-      /* .interactive() — toggleable control: it responds to the pointer. */
-      glassEffect({ shape: "none", interactive: true })
-    )}
+    className={cn(styles.controlTile, "flex min-h-[60px] min-w-0 cursor-default items-center gap-2.5 rounded-[17px] px-2.5 py-2 text-left transition-colors")}
   >
-    <span
-      className={cn(
-        "flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors",
-        active ? "bg-os-accent text-white" : "bg-white/20 text-white/70"
-      )}
-    >
+    <span className={cn(styles.toggleIcon, "grid size-[34px] shrink-0 place-items-center rounded-full transition-colors")} aria-hidden>
       <Icon className="h-3.5 w-3.5" />
     </span>
     <span className="min-w-0">
-      <span className="block truncate text-[12px] font-medium text-white/90">
+      <span className="block truncate text-[13px] leading-snug font-semibold">
         {label}
       </span>
-      <span className="block truncate text-[11px] text-white/50">
+      <span className="block truncate text-[11px] leading-snug text-white/67">
         {sublabel}
       </span>
     </span>
@@ -92,54 +83,51 @@ const SliderRow = ({
 }) => {
   const pct = ((value - min) / (max - min)) * 100;
   return (
-    <div className={cn("rounded-xl p-3", glassEffect({ shape: "none" }))}>
-      <div className="mb-2 flex items-center gap-2">
-        <Icon className="h-3.5 w-3.5 text-white/70" />
-        <span className="text-[12px] font-medium text-white/90">{label}</span>
+    <div className={cn(styles.controlTile, "rounded-[17px] px-3 py-2.5")}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[13px] font-semibold">{label}</span>
+        <span className="text-[11px] text-white/65" aria-hidden>{Math.round(value * 100)}%</span>
       </div>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={0.01}
-        value={value}
-        onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="os-slider w-full"
-        style={{ "--fill": `${pct}%` } as CSSProperties}
-        aria-label={label}
-      />
+      <div className="mt-1.5 flex h-5 items-center gap-2.5">
+        <Icon className="size-4 shrink-0 text-white/75" />
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={0.01}
+          value={value}
+          onChange={(e) => onChange(parseFloat(e.target.value))}
+          className="os-slider w-full focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#222637]"
+          style={{ "--fill": `${pct}%` } as CSSProperties}
+          aria-label={label}
+          aria-valuetext={`${Math.round(value * 100)}%`}
+        />
+      </div>
     </div>
   );
 };
 
-/** Mini Now Playing card — appears once playback has started (like macOS CC) */
 const NowPlayingCard = () => {
-  const { trackIndex, isPlaying, currentTime, toggle, next } = useMusicStore();
-  const hasStarted = isPlaying || currentTime > 0;
-  if (!hasStarted) return null;
-
+  const trackIndex = useMusicStore((state) => state.trackIndex);
+  const isPlaying = useMusicStore((state) => state.isPlaying);
+  const toggle = useMusicStore((state) => state.toggle);
+  const next = useMusicStore((state) => state.next);
   const track = PLAYLIST[trackIndex];
 
   return (
-    <div
-      className={cn(
-        "flex items-center gap-2.5 rounded-xl p-2.5",
-        glassEffect({ shape: "none" })
-      )}
-    >
-      <TrackCover track={track} className="h-9 w-9 rounded-lg" />
+    <div className={cn(styles.controlTile, "flex min-h-[67px] items-center gap-2.5 rounded-[17px] p-2.5")}>
+      <TrackCover track={track} className="size-10 rounded-[10px]" />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[12px] font-semibold text-white/90">
-          {track.title}
-        </div>
-        <div className="truncate text-[10px] text-white/50">{track.artist}</div>
+        <div className="truncate text-[13px] font-semibold">{track.title}</div>
+        <div className="truncate text-[11px] text-white/65">{track.artist}</div>
       </div>
       <button
+        type="button"
         onClick={() => {
           playClick();
           toggle();
         }}
-        className="text-white/85 transition-colors hover:text-white"
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
         aria-label={isPlaying ? "Pause" : "Play"}
       >
         {isPlaying ? (
@@ -148,22 +136,28 @@ const NowPlayingCard = () => {
           <Play className="h-4 w-4 fill-current" />
         )}
       </button>
-      <button
-        onClick={() => {
-          playClick();
-          next();
-        }}
-        className="text-white/60 transition-colors hover:text-white"
-        aria-label="Next track"
-      >
-        <SkipForward className="h-4 w-4 fill-current" />
-      </button>
+      {PLAYLIST.length > 1 && (
+        <button
+          type="button"
+          onClick={() => {
+            playClick();
+            next();
+          }}
+          className="grid size-7 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/15 hover:text-white"
+          aria-label="Next track"
+        >
+          <SkipForward className="h-4 w-4 fill-current" />
+        </button>
+      )}
     </div>
   );
 };
 
-
 export const ControlCenter = ({ open, onClose }: ControlCenterProps) => {
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open) panelRef.current?.focus({ preventScroll: true });
+  }, [open]);
   const {
     wifi,
     bluetooth,
@@ -185,27 +179,30 @@ export const ControlCenter = ({ open, onClose }: ControlCenterProps) => {
         <>
           <div
             data-os-chrome
-            className="fixed inset-0 z-[10400] cursor-default"
+            className="fixed inset-x-0 top-7 bottom-0 z-[10400] cursor-default"
             onClick={onClose}
             aria-hidden
           />
           <motion.div
+            ref={panelRef}
+            id="control-center"
+            tabIndex={-1}
+            role="region"
+            aria-label="Control Center"
             data-os-chrome
             initial={{ opacity: 0, scale: 0.95, y: -6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -6 }}
             transition={OS_MENU_TRANSITION}
-            className={cn(
-              "fixed right-2 top-8 z-[10500] w-[min(320px,calc(100vw-16px))] rounded-[18px] p-2.5 select-none",
-              /* Translucent glass panel — no opaque backing (skill anti-pattern). */
-              glassEffect({ shape: "none" })
-            )}
+            className={cn(styles.popover, styles.controlPanel, "fixed top-[34px] right-2 z-[10500] flex max-h-[calc(100dvh-44px)] w-[min(334px,calc(100vw-16px))] origin-top-right flex-col gap-2 overflow-y-auto overscroll-contain rounded-[21px] p-2.5 outline-none select-none md:right-3")}
+            data-lenis-prevent
           >
-            <GlassEffectContainer spacing={10} className="grid grid-cols-2 gap-2.5">
+            <NowPlayingCard />
+            <div className="grid grid-cols-2 gap-2">
               <ToggleCard
                 icon={Wifi}
                 label="Wi-Fi"
-                sublabel={wifi ? "abhi-os-5G" : "Off"}
+                sublabel={wifi ? "Connected" : "Off"}
                 active={wifi}
                 onToggle={toggleWifi}
               />
@@ -230,9 +227,9 @@ export const ControlCenter = ({ open, onClose }: ControlCenterProps) => {
                 active={focusDND}
                 onToggle={toggleFocus}
               />
-            </GlassEffectContainer>
+            </div>
 
-            <GlassEffectContainer spacing={10} className="mt-2.5 flex flex-col gap-2.5">
+            <div className="flex flex-col gap-2">
               <SliderRow
                 icon={Sun}
                 label="Display"
@@ -249,8 +246,7 @@ export const ControlCenter = ({ open, onClose }: ControlCenterProps) => {
                 max={1}
                 onChange={setVolume}
               />
-              <NowPlayingCard />
-            </GlassEffectContainer>
+            </div>
           </motion.div>
         </>
       )}

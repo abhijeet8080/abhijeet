@@ -1,20 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LayoutGroup, motion } from "motion/react";
-import { usePathname, useRouter } from "next/navigation";
+import { motion } from "motion/react";
+import { usePathname } from "next/navigation";
 import {
-  Battery,
-  BatteryCharging,
-  BatteryFull,
-  BatteryMedium,
   CirclePlay,
   Search,
-  SlidersHorizontal,
+  Zap,
   Wifi,
   WifiOff,
 } from "lucide-react";
-import { FaApple } from "react-icons/fa6";
 import { toast } from "sonner";
 
 import { MenuDropdown, type MenuItem } from "./MenuDropdown";
@@ -24,52 +19,37 @@ const NotificationCenter = dynamic(() => import("./NotificationCenter").then((m)
 const SpotlightSearch = dynamic(() => import("./SpotlightSearch").then((m) => m.SpotlightSearch));
 import { NowPlaying, Equalizer } from "./NowPlaying";
 import { useMusicStore } from "@/store/musicStore";
-import { useWindowStore } from "@/store/windowStore";
+import { PROJECTS_WINDOW, useWindowStore } from "@/store/windowStore";
 import { useSystemStore } from "@/store/systemStore";
-import { scrollToSection } from "@/lib/navigation";
+import { useSectionNavigation } from "@/lib/navigation";
 import { playClick } from "@/lib/sounds";
 import { profile } from "@/constant";
 import { cn } from "@/lib/utils";
-import {
-  glassEffect,
-  LG_MORPH_SPRING,
-} from "@/components/ui/liquid-glass";
+import styles from "./DesktopChrome.module.css";
 
 type PanelKind = "none" | "control" | "notifications" | "music";
 
-/**
- * glassEffectID("menubar-active", in: namespace) — one shared glass pill that
- * morphs between whichever menu-bar control is active. The surrounding
- * <LayoutGroup> plays the role of SwiftUI's @Namespace, LG_MORPH_SPRING is the
- * `withAnimation` default, and only ONE pill exists at any moment so the
- * material itself morphs from control to control.
- */
-const ActiveGlassPill = () => (
-  <motion.span
-    layoutId="menubar-active-pill"
-    transition={LG_MORPH_SPRING}
-    aria-hidden
-    className={cn(
-      "absolute inset-0 -z-10 rounded",
-      glassEffect({ shape: "none" })
-    )}
-  />
-);
-
 export const MenuBar = () => {
   const pathname = usePathname();
-  const router = useRouter();
+  const goSection = useSectionNavigation();
 
   const [time, setTime] = useState("");
   const [timeShort, setTimeShort] = useState("");
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [panel, setPanel] = useState<PanelKind>("none");
+  const [surfacePath, setSurfacePath] = useState(pathname);
+  if (surfacePath !== pathname) {
+    setSurfacePath(pathname);
+    setActiveMenu(null);
+    setPanel("none");
+  }
   const [battery, setBattery] = useState<{
     level: number;
     charging: boolean;
   } | null>(null);
 
   const menuRef = useRef<HTMLDivElement>(null);
+  const controlTrigger = useRef<HTMLButtonElement>(null);
 
   const {
     windows,
@@ -85,7 +65,7 @@ export const MenuBar = () => {
   const isPlaying = useMusicStore((s) => s.isPlaying);
 
   const activeWindow = activeWindowId ? windows[activeWindowId] : null;
-  const activeAppName = activeWindow?.title ?? "Finder";
+  const activeAppName = activeWindow && activeWindow.type !== "finder" ? activeWindow.title : "Finder";
   const openWindows = Object.values(windows).filter((w) => w.isOpen);
 
   // ── Clock (full on desktop, time-only on mobile) ─────────────────────────
@@ -148,6 +128,9 @@ export const MenuBar = () => {
         e.preventDefault();
         openWindow("settings", "settings", "System Settings");
       } else if (e.key === "Escape") {
+        if (e.target instanceof HTMLElement && e.target.closest("#control-center")) {
+          controlTrigger.current?.focus();
+        }
         setActiveMenu(null);
         setPanel("none");
       }
@@ -167,20 +150,6 @@ export const MenuBar = () => {
     return () => document.removeEventListener("mousedown", onDown);
   }, []);
 
-  useEffect(() => {
-    setActiveMenu(null);
-    setPanel("none");
-  }, [pathname]);
-
-  const goSection = (id: string) => {
-    if (pathname !== "/") {
-      router.push("/");
-      setTimeout(() => scrollToSection(id), 450);
-    } else {
-      scrollToSection(id);
-    }
-  };
-
   const toggleFullscreen = () => {
     if (document.fullscreenElement) {
       void document.exitFullscreen();
@@ -196,6 +165,7 @@ export const MenuBar = () => {
 
   const handleMenuClick = (menu: string) => {
     playClick();
+    setPanel("none");
     setActiveMenu((m) => (m === menu ? null : menu));
   };
 
@@ -204,6 +174,12 @@ export const MenuBar = () => {
   };
 
   const closeMenus = () => setActiveMenu(null);
+
+  const togglePanel = (target: Exclude<PanelKind, "none">) => {
+    playClick();
+    closeMenus();
+    setPanel((current) => current === target ? "none" : target);
+  };
 
   // ── Menus ────────────────────────────────────────────────────────────────
   const appleMenu: MenuItem[] = [
@@ -247,6 +223,7 @@ export const MenuBar = () => {
   ];
 
   const fileMenu: MenuItem[] = [
+    { label: "Open Projects", action: () => { closeMenus(); openWindow(...PROJECTS_WINDOW); } },
     { label: "New Terminal", shortcut: "⌘T", action: () => { closeMenus(); openWindow("terminal", "terminal", "Terminal — zsh"); } },
     { divider: true },
     {
@@ -333,13 +310,7 @@ export const MenuBar = () => {
 
 
   const batteryPct = Math.round((battery?.level ?? 1) * 100);
-  const BatteryIcon = battery?.charging
-    ? BatteryCharging
-    : batteryPct > 60
-      ? BatteryFull
-      : batteryPct > 25
-        ? BatteryMedium
-        : Battery;
+
 
   return (
     <>
@@ -349,30 +320,19 @@ export const MenuBar = () => {
         initial={{ y: -30 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className={cn(
-          "fixed inset-x-0 top-0 z-[10000] flex h-7 items-center justify-between px-3 text-[13px] font-medium text-white/90 select-none md:px-4",
-          /* Toolbar glass (skill: "Navigation bars, toolbars, and tab bars")
-             in the flat chrome variant — hairline shadow, no card float. */
-          glassEffect({ shape: "none" }),
-          "lg-glass-flat"
-        )}
+        className={cn(styles.menuBar, "fixed inset-x-0 top-0 z-[10000] flex h-7 items-center justify-between px-2 text-[13px] font-medium select-none md:px-3")}
       >
-        {/* LayoutGroup = the @Namespace coordinating the morphing
-            ActiveGlassPill between menu-bar controls. */}
-        <LayoutGroup>
         {/* ── Left: Apple + app + menus ── */}
-        <div className="flex items-center gap-1 md:gap-2">
+        <div className="flex min-w-0 items-center gap-0.5 md:gap-1">
           <div className="relative">
             <button
               onClick={() => handleMenuClick("apple")}
               onMouseEnter={() => handleMenuHover("apple")}
-              className={cn(
-                "relative isolate flex cursor-default items-center rounded px-2 py-0.5 transition-colors hover:bg-white/10"
-              )}
-              aria-label="Apple menu"
+              className={cn(styles.menuButton, "flex cursor-default items-center")}
+              aria-label="System menu"
+              aria-expanded={activeMenu === "apple"}
             >
-              {activeMenu === "apple" && <ActiveGlassPill />}
-              <FaApple className="h-[15px] w-[15px]" />
+              <span className="rounded-[5px] bg-white/14 px-[4px] py-[1px] text-[10px] leading-3 font-bold tracking-tight" aria-hidden>ak</span>
             </button>
             <MenuDropdown isOpen={activeMenu === "apple"} items={appleMenu} />
           </div>
@@ -381,11 +341,9 @@ export const MenuBar = () => {
             <button
               onClick={() => handleMenuClick("app")}
               onMouseEnter={() => handleMenuHover("app")}
-              className={cn(
-                "relative isolate max-w-[110px] cursor-default truncate rounded px-2 py-0.5 font-bold tracking-tight transition-colors hover:bg-white/10 sm:max-w-none"
-              )}
+              className={cn(styles.menuButton, "max-w-[105px] cursor-default truncate font-bold sm:max-w-none")}
+              aria-expanded={activeMenu === "app"}
             >
-              {activeMenu === "app" && <ActiveGlassPill />}
               {activeAppName}
             </button>
             <MenuDropdown isOpen={activeMenu === "app"} items={appMenu} />
@@ -397,12 +355,9 @@ export const MenuBar = () => {
                 <button
                   onClick={() => handleMenuClick(menu.name)}
                   onMouseEnter={() => handleMenuHover(menu.name)}
-                  className={cn(
-                    "relative isolate cursor-default rounded px-2.5 py-0.5 transition-colors hover:bg-white/10",
-                    activeMenu === menu.name && "text-white"
-                  )}
+                  className={cn(styles.menuButton, "cursor-default")}
+                  aria-expanded={activeMenu === menu.name}
                 >
-                  {activeMenu === menu.name && <ActiveGlassPill />}
                   {menu.name}
                 </button>
                 <MenuDropdown
@@ -415,15 +370,10 @@ export const MenuBar = () => {
         </div>
 
         {/* ── Right: status icons + clock ── */}
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
           <button
-            onClick={() => {
-              playClick();
-              setPanel((p) => (p === "control" ? "none" : "control"));
-            }}
-            className={cn(
-              "relative isolate hidden cursor-default items-center gap-1 rounded px-1.5 py-0.5 transition-colors hover:bg-white/10 sm:flex"
-            )}
+            onClick={() => togglePanel("control")}
+            className={cn(styles.menuButton, "hidden cursor-default items-center gap-1 sm:flex")}
             aria-label="Wi-Fi"
           >
             {wifi ? (
@@ -434,31 +384,23 @@ export const MenuBar = () => {
           </button>
 
           <button
-            onClick={() => {
-              playClick();
-              setPanel((p) => (p === "control" ? "none" : "control"));
-            }}
-            className={cn(
-              "relative isolate hidden cursor-default items-center gap-1 rounded px-1.5 py-0.5 transition-colors hover:bg-white/10 sm:flex"
-            )}
-            aria-label="Battery"
+            onClick={() => togglePanel("control")}
+            className={cn(styles.menuButton, "hidden cursor-default items-center gap-1 sm:flex")}
+            aria-label={`Battery, ${batteryPct}%${battery?.charging ? ", charging" : ""}`}
           >
-            <span className="text-[12px] text-white/70">{batteryPct}%</span>
-            <BatteryIcon className="h-4 w-4" />
+            <span className="relative flex h-[11px] w-[21px] items-center rounded-[3px] border border-white/65 p-[1px] after:absolute after:-right-[3px] after:h-1 after:w-[1px] after:rounded-full after:bg-white/60" aria-hidden>
+              <span className="h-full rounded-[1px] bg-white/95" style={{ width: `${batteryPct}%` }} />
+              {battery?.charging && <Zap className="absolute left-1/2 size-2.5 -translate-x-1/2 fill-current text-sky-400" />}
+            </span>
           </button>
 
           {/* Now Playing */}
           <button
-            onClick={() => {
-              playClick();
-              setPanel((p) => (p === "music" ? "none" : "music"));
-            }}
-            className={cn(
-              "relative isolate flex cursor-default items-center rounded px-1.5 py-0.5 transition-colors hover:bg-white/10"
-            )}
+            onClick={() => togglePanel("music")}
+            className={cn(styles.menuButton, "flex cursor-default items-center")}
+            aria-expanded={panel === "music"}
             aria-label="Now Playing"
           >
-            {panel === "music" && <ActiveGlassPill />}
             {isPlaying ? (
               <Equalizer playing className="h-3 w-3.5" />
             ) : (
@@ -469,57 +411,46 @@ export const MenuBar = () => {
           <button
             onClick={() => {
               playClick();
+              closeMenus();
+              setPanel("none");
               toggleSpotlight();
             }}
-            className={cn(
-              "relative isolate cursor-default rounded px-1.5 py-0.5 transition-colors hover:bg-white/10"
-            )}
+            className={cn(styles.menuButton, "flex cursor-default items-center")}
+            aria-expanded={spotlightOpen}
             aria-label="Spotlight Search"
           >
-            {spotlightOpen && <ActiveGlassPill />}
             <Search className="h-3.5 w-3.5" />
           </button>
 
           <button
-            onClick={() => {
-              playClick();
-              setPanel((p) => (p === "control" ? "none" : "control"));
-            }}
-            className={cn(
-              "relative isolate cursor-default rounded px-1.5 py-0.5 transition-colors hover:bg-white/10"
-            )}
+            onClick={() => togglePanel("control")}
+            className={cn(styles.menuButton, "flex cursor-default items-center")}
+            aria-expanded={panel === "control"}
+            ref={controlTrigger}
             aria-label="Control Center"
+            aria-controls={panel === "control" ? "control-center" : undefined}
           >
-            {panel === "control" && <ActiveGlassPill />}
-            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span className={styles.controlGlyph} aria-hidden>
+              <span />
+              <span />
+            </span>
           </button>
 
           <button
-            onClick={() => {
-              playClick();
-              setPanel((p) =>
-                p === "notifications" ? "none" : "notifications"
-              );
-            }}
-            className={cn(
-              "relative isolate cursor-default rounded px-2 py-0.5 tabular-nums transition-colors hover:bg-white/10"
-            )}
+            onClick={() => togglePanel("notifications")}
+            className={cn(styles.menuButton, "flex cursor-default items-center tabular-nums")}
+            aria-expanded={panel === "notifications"}
             aria-label="Notification Center"
           >
-            {panel === "notifications" && <ActiveGlassPill />}
             <span className="hidden sm:inline">{time}</span>
             <span className="sm:hidden">{timeShort}</span>
           </button>
         </div>
-        </LayoutGroup>
       </motion.div>
 
       {/* ── Overlays ── */}
       {panel === "control" && (
-      <ControlCenter
-        open={panel === "control"}
-        onClose={() => setPanel("none")}
-      />
+        <ControlCenter open onClose={() => setPanel("none")} />
       )}
       {panel === "notifications" && (
       <NotificationCenter

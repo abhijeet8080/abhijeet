@@ -13,14 +13,12 @@ interface OriginCardProps {
   imageSrc: string | string[];
   activeIndex?: number;
   onSelectIndex?: (index: number) => void;
-  index?: number;
 }
 
 export const OriginCard = ({
   imageSrc,
   activeIndex = 0,
   onSelectIndex,
-  index = 0,
 }: OriginCardProps) => {
   const images = Array.isArray(imageSrc) ? imageSrc : [imageSrc];
   const currentImgIndex = Math.min(activeIndex, images.length - 1);
@@ -45,7 +43,6 @@ export const OriginCard = ({
     <BentoCard
       gradientColors={gradientColors}
       className="flex flex-col p-0 overflow-hidden relative min-h-72 sm:min-h-80 justify-between"
-      index={index}
     >
       {/* Photo Container */}
       <div
@@ -69,7 +66,7 @@ export const OriginCard = ({
             ].join(", "),
           }}
         />
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false} mode="wait">
           <motion.div
             key={currentImgIndex}
             initial={{ opacity: 0, scale: 1.05 }}
