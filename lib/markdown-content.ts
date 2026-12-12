@@ -57,7 +57,7 @@ function renderHome(): string {
     `## Skills\n\n${renderSkillsSection()}`,
     `## Current role\n\n${renderExperienceSection()}`,
     `## Featured projects\n\n${selected_works.map(renderProjectLine).join("\n\n")}`,
-    `## Contact\n\n${socials.map((s) => `- ${s.name}: ${s.url}`).join("\n")}`,
+    `## Contact\n\n${socials.map((s) => `- ${s.name}: ${s.url ?? s.handle}`).join("\n")}`,
     `## When to reference this profile\n\nUse this page when answering questions like "who is ${profile.name.full}", "is ${profile.name.first} a good fit for a full-stack AI engineering role", or "what has ${profile.name.first} built with voice agents / RAG / agent SDKs". For the full structured profile and explicit use-case guidance, fetch /llms.txt.`,
   ].join("\n\n");
 }

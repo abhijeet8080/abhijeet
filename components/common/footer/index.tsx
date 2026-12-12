@@ -56,8 +56,8 @@ export const Footer = () => {
         {/* Middle Section: Large Stretched Last Name */}
         <LastName />
 
-        {/* Horizontal Separator with Signature in Middle */}
-        <Separator orientation="horizontal" showSignature className="my-6" />
+        {/* Horizontal Separator */}
+        <Separator orientation="horizontal" className="my-6" />
 
         {/* Bottom Section: Rounded-md Container with Mono Text */}
         <CopyrightBar />

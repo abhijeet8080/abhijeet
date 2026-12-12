@@ -66,7 +66,7 @@ export const AboutSection = ({
     <section
       id="about"
       ref={containerRef}
-      className="relative w-full scroll-mt-7 [@media(min-width:768px)_and_(min-height:720px)]:h-[320vh]"
+      className="relative w-full scroll-mt-7 [@media(min-width:768px)_and_(min-height:720px)]:h-[220vh]"
     >
       <div className="w-full px-6 py-12 md:px-12 lg:px-20 [@media(min-width:768px)_and_(min-height:720px)]:sticky [@media(min-width:768px)_and_(min-height:720px)]:top-20">
         <div className="mx-auto w-full max-w-5xl">

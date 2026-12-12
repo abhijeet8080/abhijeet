@@ -37,7 +37,11 @@ export const HeroSection = () => {
           >
             {profile.name.full}
           </h1>
-          
+
+          <p className="-mt-3 sm:-mt-4 text-lg sm:text-2xl md:text-3xl font-medium tracking-tight text-primary [text-shadow:0_1px_2px_rgb(0_0_0/0.55),0_2px_18px_rgb(0_0_0/0.45)]">
+            {profile.work.title}
+          </p>
+
           <motion.div
             initial={false}
             animate={{ opacity: 1, y: 0 }}

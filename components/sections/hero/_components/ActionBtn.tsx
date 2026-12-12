@@ -5,9 +5,12 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { motion } from "motion/react";
 
+const pill =
+  "h-11 sm:h-12 rounded-full px-6 sm:px-7 text-sm sm:text-base font-medium tracking-wide cursor-pointer transition-colors focus-visible:ring-3 focus-visible:ring-white/50";
+
 export const ActionBtn = () => {
   return (
-    <div className="flex items-center justify-center gap-6 pt-2">
+    <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 pt-2">
       <motion.div
         whileHover={{ scale: 1.03 }}
         whileTap={{ scale: 0.97 }}
@@ -15,16 +18,12 @@ export const ActionBtn = () => {
       >
         <Button
           nativeButton={false}
-          variant="ghost"
           render={<Link href="#contact" />}
-          className="group relative h-auto p-0 bg-transparent hover:bg-transparent text-primary/80 hover:text-primary font-medium text-sm sm:text-base tracking-wide transition-colors rounded-none focus-visible:ring-0 cursor-pointer"
+          className={`${pill} bg-white text-neutral-950 shadow-lg shadow-black/25 hover:bg-white/90`}
         >
-          <span>Contact Me</span>
-          <span className="absolute -bottom-1 left-0 h-px w-0 bg-primary transition-all duration-300 group-hover:w-full" />
+          Contact Me
         </Button>
       </motion.div>
-
-      <span className="text-primary/20 font-light select-none">|</span>
 
       <motion.div
         whileHover={{ scale: 1.03 }}
@@ -37,11 +36,10 @@ export const ActionBtn = () => {
           render={
             <Link href="/resume" target="_blank" rel="noopener noreferrer" />
           }
-          className="group relative h-auto p-0 bg-transparent hover:bg-transparent text-primary/80 hover:text-primary font-medium text-sm sm:text-base tracking-wide transition-colors rounded-none gap-1 focus-visible:ring-0 cursor-pointer"
+          className={`${pill} gap-1.5 border border-white/30 bg-black/35 text-white shadow-lg shadow-black/20 backdrop-blur-md hover:bg-black/50 hover:text-white dark:hover:bg-black/50`}
         >
-          <span>View Resume</span>
-          <ArrowUpRight className="w-3.5 h-3.5 text-primary/60 group-hover:text-primary transition-colors" />
-          <span className="absolute -bottom-1 left-0 h-px w-0 bg-primary transition-all duration-300 group-hover:w-full" />
+          View Resume
+          <ArrowUpRight className="size-4" />
         </Button>
       </motion.div>
     </div>

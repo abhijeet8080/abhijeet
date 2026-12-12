@@ -174,7 +174,7 @@ export const PAGE_SEO: Record<
   PageSeoConfig
 > = {
   home: {
-    title: "Abhijeet Kadam",
+    title: "Abhijeet Kadam — Full Stack AI Engineer",
     description:
       "Welcome to abhi os — the portfolio of Abhijeet Kadam. Explore production AI systems: voice agents, RAG pipelines, agent SDKs, and full-stack applications.",
     keywords: [
