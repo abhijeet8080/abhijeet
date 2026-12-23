@@ -8,7 +8,7 @@ export interface Wallpaper {
   darkText: boolean;
 }
 
-export const DEFAULT_WALLPAPER_ID = "backdrops-aurora";
+export const DEFAULT_WALLPAPER_ID = "backdrops-koi-pond";
 export const DEFAULT_ACCENT = "#5296F5";
 export const DEFAULT_OS_ACCENT = "#2F7FE9";
 export const DEFAULT_PALETTE = ["#2F7FE9", "#4354CB", "#49BADF"];
