@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useWallpaperStore } from "@/store/wallpaperStore";
 import { WallpaperPreview } from "./WallpaperPreview";
@@ -8,8 +8,7 @@ import { useAccentStore } from "@/store/accentStore";
 import {
   DEFAULT_ACCENT,
   DEFAULT_OS_ACCENT,
-  DEFAULT_WALLPAPER_ID,
-  WALLPAPERS,
+  getWallpaper,
 } from "@/constant/wallpapers";
 import {
   accentFromGradientColors,
@@ -47,18 +46,13 @@ const sampleMedia = (el: HTMLImageElement | HTMLVideoElement): CachedAccent | nu
 /**
  * The desktop background of abhi os.
  * Supports three wallpaper types (macOS-style):
- *  - gradient: animated grain shader (default)
+ *  - gradient: animated grain shader
  *  - image:    cover-fit static image from /public/wallpapers
  *  - video:    muted looping video from /public/wallpapers
  */
 export const DesktopWallpaper = () => {
   const currentId = useWallpaperStore((s) => s.currentId);
-  const wallpaper =
-    WALLPAPERS.find((w) => w.id === currentId && w.available) ??
-    WALLPAPERS.find((w) => w.id === DEFAULT_WALLPAPER_ID) ??
-    WALLPAPERS[0];
-
-  const mediaRef = useRef<HTMLImageElement | HTMLVideoElement | null>(null);
+  const wallpaper = getWallpaper(currentId);
 
   // Sync the site + OS accent colors with the active wallpaper. Gradients are
   // derived instantly from their declared color stops; images/videos are
@@ -89,28 +83,12 @@ export const DesktopWallpaper = () => {
       accent: wallpaper.accent ?? DEFAULT_ACCENT,
       osAccent: wallpaper.osAccent ?? DEFAULT_OS_ACCENT,
     });
-
-    // If the element is already decoded (e.g. cached by the browser), the
-    // load event won't fire again — sample it directly.
-    const el = mediaRef.current;
-    if (el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0) {
-      const sampled = sampleMedia(el);
-      if (sampled) {
-        accentCache.set(wallpaper.id, sampled);
-        applyAccent(sampled.pair, sampled.palette);
-      }
-    } else if (el instanceof HTMLVideoElement && el.readyState >= 2) {
-      const sampled = sampleMedia(el);
-      if (sampled) {
-        accentCache.set(wallpaper.id, sampled);
-        applyAccent(sampled.pair, sampled.palette);
-      }
-    }
   }, [wallpaper]);
 
-  const handleMediaReady = () => {
-    const el = mediaRef.current;
-    if (!el) return;
+  const handleMediaReady = (el: HTMLImageElement | HTMLVideoElement) => {
+    // During the exit animation the previous media can still finish loading.
+    if (getWallpaper(useWallpaperStore.getState().currentId) !== wallpaper) return;
+    if (accentCache.has(wallpaper.id)) return;
     const sampled = sampleMedia(el);
     if (sampled) {
       accentCache.set(wallpaper.id, sampled);
@@ -151,9 +129,18 @@ export const DesktopWallpaper = () => {
         >
           <WallpaperPreview
             wallpaper={wallpaper}
-            mediaRef={mediaRef}
             onMediaReady={handleMediaReady}
           />
+          {wallpaper.shade && (
+            <div
+              aria-hidden
+              className="absolute inset-0"
+              style={{
+                opacity: wallpaper.shade,
+                background: "radial-gradient(ellipse 75% 65% at 50% 45%, black 25%, transparent)",
+              }}
+            />
+          )}
         </motion.div>
       </AnimatePresence>
 

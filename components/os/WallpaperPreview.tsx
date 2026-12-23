@@ -1,6 +1,5 @@
 "use client";
 
-import type { RefObject } from "react";
 import Image from "next/image";
 import { useAnimatedGraphics } from "@/hooks/useAnimatedGraphics";
 import dynamic from "next/dynamic";
@@ -9,19 +8,9 @@ import type { Wallpaper } from "@/constant/wallpapers";
 
 interface WallpaperPreviewProps {
   wallpaper: Wallpaper;
-  /** Optional hook into the rendered media element (used for accent extraction) */
-  mediaRef?: RefObject<HTMLImageElement | HTMLVideoElement | null>;
-  /** Called when image pixels are loaded / video data is ready */
-  onMediaReady?: () => void;
-  /**
-   * "static" renders gradients as a plain CSS gradient instead of the
-   * animated WebGL shader. Browsers cap simultaneous WebGL contexts, and
-   * every GrainGradient instance opens one — with a dozen-plus gradient
-   * thumbnails on screen at once (e.g. the System Settings grid), the
-   * oldest contexts get silently evicted and render blank. Use "static"
-   * for small/list thumbnails; reserve "full" for the one active preview.
-   */
-  mode?: "full" | "static";
+  onMediaReady?: (element: HTMLImageElement | HTMLVideoElement) => void;
+  /** Keep video playback on the desktop and WebGL out of the thumbnail grid. */
+  mode?: "full" | "preview" | "static";
 }
 
 /**
@@ -30,48 +19,50 @@ interface WallpaperPreviewProps {
  */
 export const WallpaperPreview = ({
   wallpaper,
-  mediaRef,
   onMediaReady,
   mode = "full",
 }: WallpaperPreviewProps) => {
-  const animatedGraphics = useAnimatedGraphics();
+  const showVideo = wallpaper.type === "video" && mode === "full";
+  const showShader = wallpaper.type === "gradient" && mode !== "static";
+  const animatedGraphics = useAnimatedGraphics(
+    showVideo ? "video" : showShader ? "webgl" : "static"
+  );
 
-  if (wallpaper.type === "image" && wallpaper.src) {
+  const still = wallpaper.type === "image"
+    ? wallpaper.src
+    : animatedGraphics ? undefined : wallpaper.poster;
+
+  if (still) {
     return (
       <Image
-        ref={(el) => {
-          if (mediaRef) mediaRef.current = el;
-        }}
         fill
-        sizes={mode === "static" ? "240px" : "100vw"}
+        sizes={mode === "static" ? "240px" : mode === "preview" ? "(max-width: 639px) 95vw, 560px" : "100vw"}
         loading={mode === "static" ? "lazy" : "eager"}
         fetchPriority={mode === "static" ? "low" : "high"}
-        src={wallpaper.src}
-        alt={wallpaper.name}
+        src={still}
+        alt=""
         className="h-full w-full object-cover"
-        onLoad={onMediaReady}
+        onLoad={(event) => onMediaReady?.(event.currentTarget)}
       />
     );
   }
 
-  if (wallpaper.type === "video" && wallpaper.src) {
+  if (showVideo && animatedGraphics && wallpaper.src) {
     return (
       <video
-        ref={(el) => {
-          if (mediaRef) mediaRef.current = el;
-        }}
         src={wallpaper.src}
+        poster={wallpaper.poster}
         autoPlay
         muted
         loop
         playsInline
         className="h-full w-full object-cover"
-        onLoadedData={onMediaReady}
+        onLoadedData={(event) => onMediaReady?.(event.currentTarget)}
       />
     );
   }
 
-  if (mode === "static" || !animatedGraphics) {
+  if (!showShader || !animatedGraphics) {
     const colors = wallpaper.colors ?? [];
     return (
       <div

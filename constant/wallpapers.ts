@@ -9,6 +9,12 @@ export interface Wallpaper {
   shape?: "corners" | "wave" | "dots" | "truchet" | "ripple" | "blob" | "sphere";
   /** Image/video wallpapers: path under /public (e.g. /wallpapers/seqouia.jpg) */
   src?: string;
+  /** Full-size still for video previews and reduced motion. */
+  poster?: string;
+  /** Backdrops library category, absent for built-in wallpapers. */
+  category?: string;
+  /** Extra shading behind the hero text on bright scenes. */
+  shade?: number;
   /**
    * Design accent applied to the whole site (--accent / --ring) when this
    * wallpaper is active — section highlights, badges, links, toasts…
@@ -39,7 +45,7 @@ export const DEFAULT_OS_ACCENT = "#FF9F0A";
  */
 export const DEFAULT_PALETTE = ["#F97316", "#F59E0B", "#EF4444"];
 
-export const WALLPAPERS: Wallpaper[] = [
+export const BUILT_IN_WALLPAPERS: Wallpaper[] = [
   {
     id: "sonoma",
     name: "Sonoma",
@@ -296,6 +302,7 @@ export const WALLPAPERS: Wallpaper[] = [
     name: "Sea of Silence",
     type: "video",
     src: "/wallpapers/sea-of-silence.mp4",
+    poster: "/wallpapers/sea-of-silence.webp",
     accent: "hsl(42 90% 55%)",
     osAccent: "#FFD60A",
     available: true,
@@ -305,8 +312,108 @@ export const WALLPAPERS: Wallpaper[] = [
     name: "Peter Parker Rooftop Sunset",
     type: "video",
     src: "/wallpapers/peter-parker-rooftop-sunset.mp4",
+    poster: "/wallpapers/peter-parker-rooftop-sunset.webp",
     accent: "hsl(350 85% 55%)",
     osAccent: "#FF375F",
     available: true,
   },
 ];
+
+// https://github.com/palakonweb/backdrops-fun — see public/wallpapers/backdrops/LICENSE.txt
+const scenes: Record<string, [slug: string, name: string, shade?: number][]> = {
+  Space: [
+    ["singularity", "Singularity"],
+    ["milky-way", "Milky Way"],
+    ["orion-nebula", "Orion Nebula"],
+    ["event-horizon", "Event Horizon"],
+    ["saturn", "Saturn"],
+    ["orbital-ascent", "Orbital Ascent"],
+    ["orbital-drift", "Orbital Drift", 0.35],
+    ["perihelion", "Perihelion", 0.35],
+    ["cinder", "Cinder"],
+    ["vesper", "Vesper"],
+    ["calypso", "Calypso"],
+    ["lightfall", "Lightfall"],
+    ["space-spiral", "Space Spiral"],
+    ["space-tidal", "Space Tidal"],
+    ["space-lightfall", "Space Lightfall"],
+    ["space-meadow", "Space Meadow"],
+  ],
+  Sky: [
+    ["nocturne", "Nocturne"],
+    ["afterglow", "Afterglow", 0.35],
+    ["moonlit-cumulus", "Moonlit Cumulus"],
+    ["aurora", "Aurora"],
+    ["spiral-pines", "Spiral Pines"],
+    ["night-city", "Night City"],
+    ["sunstitch", "Sunstitch"],
+  ],
+  Water: [
+    ["sunlit-sea", "Sunlit Sea"],
+    ["opaline", "Opaline"],
+    ["medusa", "Medusa"],
+    ["koi-pond", "Koi Pond", 0.35],
+    ["sunken-cave", "Sunken Cave"],
+    ["cloud-mirror", "Cloud Mirror", 0.35],
+  ],
+  Meadows: [
+    ["daisy-hollow", "Daisy Hollow", 0.35],
+    ["lilac-dusk", "Lilac Dusk"],
+    ["grass-field", "Grass Field", 0.55],
+    ["grass-footer", "Grass Footer", 0.55],
+    ["cosmos-express", "Cosmos Express", 0.35],
+    ["clover-sky", "Clover Sky", 0.35],
+    ["moon-meadow", "Moon Meadow"],
+    ["dither-valley", "Dither Valley", 0.35],
+  ],
+  Flowers: [
+    ["glow-petals", "Glow Petals"],
+    ["silver-cosmos", "Silver Cosmos"],
+    ["twin-poppies", "Twin Poppies"],
+    ["still-lotus", "Still Lotus"],
+  ],
+  Animals: [
+    ["flat-meadow-cat", "Flat Meadow", 0.55],
+    ["napping-meadow", "Napping Meadow"],
+    ["ascii-cat", "ASCII Cat", 0.55],
+    ["ascii-bird", "ASCII Bird", 0.55],
+  ],
+  Abstract: [
+    ["cerulean", "Cerulean"],
+    ["prism", "Prism"],
+    ["aurum", "Aurum"],
+    ["opal-silk", "Opal Silk"],
+    ["selvedge", "Selvedge"],
+    ["lucent", "Lucent"],
+    ["duet", "Duet"],
+    ["emberwave", "Emberwave"],
+  ],
+  Minimal: [
+    ["pull-lamp", "Pull Lamp"],
+    ["quarter-turn", "Quarter Turn"],
+    ["almost", "Almost"],
+  ],
+};
+
+export const BACKDROP_CATEGORIES = Object.keys(scenes);
+
+export const BACKDROPS: Wallpaper[] = Object.entries(scenes).flatMap(
+  ([category, items]) =>
+    items.map(([slug, name, shade]): Wallpaper => ({
+      id: `backdrops-${slug}`,
+      name,
+      category,
+      shade,
+      type: "video",
+      src: `/wallpapers/backdrops/${slug}.mp4`,
+      poster: `/wallpapers/backdrops/${slug}.webp`,
+      available: true,
+    }))
+);
+
+export const WALLPAPERS = [...BUILT_IN_WALLPAPERS, ...BACKDROPS];
+
+export const getWallpaper = (id: string) =>
+  WALLPAPERS.find((w) => w.id === id && w.available) ??
+  WALLPAPERS.find((w) => w.id === DEFAULT_WALLPAPER_ID) ??
+  WALLPAPERS[0];

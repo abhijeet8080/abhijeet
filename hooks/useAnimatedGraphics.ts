@@ -2,20 +2,29 @@
 
 import { useSyncExternalStore } from "react";
 
-// Paint the CSS fallback first. Reserve continuous WebGL work for visible
-// desktop tabs whose visitors haven't requested reduced motion.
-const query = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
-const subscribe = (onChange: () => void) => {
-  const media = window.matchMedia(query);
-  media.addEventListener("change", onChange);
-  document.addEventListener("visibilitychange", onChange);
-  return () => {
-    media.removeEventListener("change", onChange);
-    document.removeEventListener("visibilitychange", onChange);
-  };
-};
-const getSnapshot = () => window.matchMedia(query).matches && !document.hidden;
-const getServerSnapshot = () => false;
+const animationStore = (query: string) => ({
+  subscribe(onChange: () => void) {
+    const media = window.matchMedia(query);
+    media.addEventListener("change", onChange);
+    document.addEventListener("visibilitychange", onChange);
+    return () => {
+      media.removeEventListener("change", onChange);
+      document.removeEventListener("visibilitychange", onChange);
+    };
+  },
+  getSnapshot: () => !document.hidden && window.matchMedia(query).matches,
+});
 
-export const useAnimatedGraphics = () =>
-  useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+const still = () => false;
+const motion = "(prefers-reduced-motion: no-preference)";
+const stores = {
+  // Reserve WebGL for larger screens. Muted inline video also works on phones.
+  webgl: animationStore(`(min-width: 768px) and ${motion}`),
+  video: animationStore(motion),
+  static: { subscribe: () => () => {}, getSnapshot: still },
+};
+
+export const useAnimatedGraphics = (kind: keyof typeof stores = "webgl") => {
+  const { subscribe, getSnapshot } = stores[kind];
+  return useSyncExternalStore(subscribe, getSnapshot, still);
+};
