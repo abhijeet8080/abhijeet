@@ -1,6 +1,6 @@
 import { track } from "@/lib/analytics";
 import { create } from "zustand";
-import { DEFAULT_WALLPAPER_ID } from "@/constant/wallpapers";
+import { DEFAULT_WALLPAPER_ID, getWallpaper } from "@/constant/wallpapers";
 import { persist } from "zustand/middleware";
 
 interface WallpaperState {
@@ -19,6 +19,12 @@ export const useWallpaperStore = create<WallpaperState>()(
     }),
     {
       name: "abhi-os:wallpaper",
+      version: 1,
+      partialize: ({ currentId }) => ({ currentId }),
+      migrate: (saved) => {
+        const id = (saved as { currentId?: string } | null)?.currentId;
+        return { currentId: getWallpaper(id ?? DEFAULT_WALLPAPER_ID).id };
+      },
     }
   )
 );

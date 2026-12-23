@@ -2,16 +2,17 @@
 
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { useAnimatedGraphics } from "@/hooks/useAnimatedGraphics";
 import { useWallpaperStore } from "@/store/wallpaperStore";
 import { WallpaperPreview } from "./WallpaperPreview";
 import { useAccentStore } from "@/store/accentStore";
 import {
   DEFAULT_ACCENT,
   DEFAULT_OS_ACCENT,
+  DEFAULT_PALETTE,
   getWallpaper,
 } from "@/constant/wallpapers";
 import {
-  accentFromGradientColors,
   extractDominantAccent,
   extractDominantPalette,
   type AccentPair,
@@ -19,7 +20,7 @@ import {
 
 interface CachedAccent {
   pair: AccentPair;
-  /** Wallpaper's own gradient stops (declared or pixel-sampled). */
+  /** Colors sampled from the video or its still frame. */
   palette: string[];
 }
 
@@ -43,46 +44,19 @@ const sampleMedia = (el: HTMLImageElement | HTMLVideoElement): CachedAccent | nu
   return { pair, palette: extractDominantPalette(el) ?? [] };
 };
 
-/**
- * The desktop background of abhi os.
- * Supports three wallpaper types (macOS-style):
- *  - gradient: animated grain shader
- *  - image:    cover-fit static image from /public/wallpapers
- *  - video:    muted looping video from /public/wallpapers
- */
 export const DesktopWallpaper = () => {
-  const currentId = useWallpaperStore((s) => s.currentId);
-  const wallpaper = getWallpaper(currentId);
+  const wallpaper = useWallpaperStore((s) => getWallpaper(s.currentId));
 
-  // Sync the site + OS accent colors with the active wallpaper. Gradients are
-  // derived instantly from their declared color stops; images/videos are
-  // sampled on canvas once their pixels are actually available (below).
+  // Keep the outgoing server-rendered poster still while saved preferences load.
+  const playVideo = useAnimatedGraphics("video");
+
+  // Apply the cached palette or Aurora's colors until the media is decoded.
   useEffect(() => {
     const cached = accentCache.get(wallpaper.id);
-    if (cached) {
-      applyAccent(cached.pair, cached.palette);
-      return;
-    }
-
-    if (wallpaper.type === "gradient") {
-      const pair = accentFromGradientColors(wallpaper.colors ?? []) ?? {
-        accent: wallpaper.accent ?? DEFAULT_ACCENT,
-        osAccent: wallpaper.osAccent ?? DEFAULT_OS_ACCENT,
-      };
-      // Gradient wallpapers declare their exact stops — the card gradients
-      // then match the desktop shader color-for-color.
-      const palette = wallpaper.colors?.length ? wallpaper.colors : undefined;
-      accentCache.set(wallpaper.id, { pair, palette: palette ?? [] });
-      applyAccent(pair, palette);
-      return;
-    }
-
-    // Image/video: apply a placeholder immediately to avoid a flash, real
-    // extraction runs once the media is decoded (see onLoad/onLoadedData).
-    applyAccent({
-      accent: wallpaper.accent ?? DEFAULT_ACCENT,
-      osAccent: wallpaper.osAccent ?? DEFAULT_OS_ACCENT,
-    });
+    applyAccent(
+      cached?.pair ?? { accent: DEFAULT_ACCENT, osAccent: DEFAULT_OS_ACCENT },
+      cached?.palette ?? DEFAULT_PALETTE
+    );
   }, [wallpaper]);
 
   const handleMediaReady = (el: HTMLImageElement | HTMLVideoElement) => {
@@ -96,28 +70,8 @@ export const DesktopWallpaper = () => {
     }
   };
 
-  // Gradient wallpapers render through a WebGL shader, which can't paint until
-  // its bundle has downloaded, parsed, and compiled. Until then the canvas is
-  // transparent — so without this, the desktop is pure black for however long
-  // that takes (seconds on a slow device). A plain CSS gradient built from the
-  // wallpaper's own stops paints on the very first frame with zero JS, and the
-  // shader then fades in over it. The PreLoader only covers the first visit in
-  // a session, so this is what keeps repeat visits from flashing black.
-  const staticBase =
-    wallpaper.type === "gradient" && wallpaper.colors?.length
-      ? `linear-gradient(135deg, ${wallpaper.colors.join(", ")})`
-      : undefined;
-
   return (
-    <div className="pointer-events-none fixed inset-0 -z-50 h-full w-full overflow-hidden bg-black">
-      {staticBase && (
-        <div
-          className="absolute inset-0"
-          style={{ background: staticBase }}
-          aria-hidden
-        />
-      )}
-
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-50 overflow-hidden">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={wallpaper.id}
@@ -129,23 +83,11 @@ export const DesktopWallpaper = () => {
         >
           <WallpaperPreview
             wallpaper={wallpaper}
+            mode={playVideo ? "video" : "still"}
             onMediaReady={handleMediaReady}
           />
-          {wallpaper.shade && (
-            <div
-              aria-hidden
-              className="absolute inset-0"
-              style={{
-                opacity: wallpaper.shade,
-                background: "radial-gradient(ellipse 75% 65% at 50% 45%, black 25%, transparent)",
-              }}
-            />
-          )}
         </motion.div>
       </AnimatePresence>
-
-      {/* Readability scrim */}
-      <div className="absolute inset-0 bg-black/10" />
     </div>
   );
 };

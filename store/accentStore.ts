@@ -7,11 +7,7 @@ import {
 import { paletteFromAccent, type AccentPair } from "@/lib/dominantColor";
 
 interface AccentState extends AccentPair {
-  /**
-   * Wallpaper-matched gradient stops: the wallpaper's own declared colors for
-   * gradient wallpapers, or colors sampled from its pixels for image/video
-   * ones. Falls back to a palette synthesized from the accent hue.
-   */
+  /** Colors sampled from the wallpaper, with an accent-based fallback. */
   palette: string[];
   setAccent: (pair: AccentPair, palette?: string[]) => void;
 }

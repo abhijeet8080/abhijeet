@@ -21,7 +21,6 @@ const stores = {
   // Reserve WebGL for larger screens. Muted inline video also works on phones.
   webgl: animationStore(`(min-width: 768px) and ${motion}`),
   video: animationStore(motion),
-  static: { subscribe: () => () => {}, getSnapshot: still },
 };
 
 export const useAnimatedGraphics = (kind: keyof typeof stores = "webgl") => {

@@ -1,19 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ArrowUpRight,
-  Check,
-  Clapperboard,
-  FilePlus2,
-  Wallpaper as WallpaperIcon,
-} from "lucide-react";
+import { ArrowUpRight, Check, Clapperboard } from "lucide-react";
 import { toast } from "sonner";
 import { useWallpaperStore } from "@/store/wallpaperStore";
 import {
   BACKDROP_CATEGORIES,
-  BACKDROPS,
-  BUILT_IN_WALLPAPERS,
+  WALLPAPERS,
   getWallpaper,
   type Wallpaper,
 } from "@/constant/wallpapers";
@@ -28,12 +21,6 @@ const WallpaperCard = ({ wallpaper }: { wallpaper: Wallpaper }) => {
   const isActive = currentId === wallpaper.id;
 
   const handleSelect = () => {
-    if (!wallpaper.available) {
-      toast.info(
-        `Drop a file at public${wallpaper.src} and enable it in constant/wallpapers.ts`
-      );
-      return;
-    }
     playPop();
     setWallpaper(wallpaper.id);
     toast.success(`Wallpaper set to “${wallpaper.name}”`);
@@ -46,8 +33,7 @@ const WallpaperCard = ({ wallpaper }: { wallpaper: Wallpaper }) => {
       onClick={handleSelect}
       className={cn(
         "group relative flex cursor-default flex-col items-center gap-1.5 rounded-xl p-1.5 transition-colors",
-        isActive ? "bg-white/10" : "hover:bg-white/5",
-        !wallpaper.available && "opacity-50"
+        isActive ? "bg-white/10" : "hover:bg-white/5"
       )}
     >
       <div
@@ -58,26 +44,12 @@ const WallpaperCard = ({ wallpaper }: { wallpaper: Wallpaper }) => {
             : "border-transparent group-hover:border-white/20"
         )}
       >
-        {/* Live preview of the actual wallpaper */}
-        {wallpaper.available ? (
-          <WallpaperPreview wallpaper={wallpaper} mode="static" />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-white/5">
-            <FilePlus2 className="h-4 w-4 text-white/35" />
-            <span className="text-[9px] font-medium uppercase tracking-wide text-white/35">
-              add file
-            </span>
-          </div>
-        )}
-
+        <WallpaperPreview wallpaper={wallpaper} mode="thumbnail" />
         {isActive && (
           <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-os-accent">
             <Check className="h-2.5 w-2.5 text-white" />
           </span>
         )}
-        <span className="absolute bottom-1 left-1.5 rounded bg-black/50 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide text-white/70">
-          {wallpaper.type}
-        </span>
       </div>
       <span className="text-[11px] font-medium text-white/75">
         {wallpaper.name}
@@ -87,18 +59,17 @@ const WallpaperCard = ({ wallpaper }: { wallpaper: Wallpaper }) => {
 };
 
 const collections = [
-  { name: "Built-in", wallpapers: BUILT_IN_WALLPAPERS, icon: WallpaperIcon },
-  { name: "Backdrops", wallpapers: BACKDROPS, icon: Clapperboard },
+  { name: "Backdrops", wallpapers: WALLPAPERS, icon: Clapperboard },
   ...BACKDROP_CATEGORIES.map((name) => ({
     name,
-    wallpapers: BACKDROPS.filter((w) => w.category === name),
+    wallpapers: WALLPAPERS.filter((w) => w.category === name),
     icon: null,
   })),
 ];
 
 export const SettingsWindow = () => {
   const current = useWallpaperStore((s) => getWallpaper(s.currentId));
-  const [collection, setCollection] = useState(current.category ?? "Built-in");
+  const [collection, setCollection] = useState(current.category);
   const active = collections.find((item) => item.name === collection) ?? collections[0];
 
   return (
@@ -161,16 +132,14 @@ export const SettingsWindow = () => {
 
         <div className="mt-4 flex items-center justify-between gap-2">
           <h3 className="text-[13px] font-semibold">{active.name}</h3>
-          {active.wallpapers === BUILT_IN_WALLPAPERS ? null : (
-            <a
-              href="https://backdrops.fun/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] text-(--window-muted) hover:text-white"
-            >
-              Backdrops by Palak Sharma <ArrowUpRight className="size-3" aria-hidden />
-            </a>
-          )}
+          <a
+            href="https://backdrops.fun/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-[11px] text-(--window-muted) hover:text-white"
+          >
+            Backdrops by Palak Sharma <ArrowUpRight className="size-3" aria-hidden />
+          </a>
         </div>
         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {active.wallpapers.map((w) => (

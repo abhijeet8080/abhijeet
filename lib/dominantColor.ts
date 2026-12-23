@@ -208,15 +208,6 @@ export function extractDominantPalette(
   );
 }
 
-/** Accent pair derived from a gradient wallpaper's declared color stops. */
-export function accentFromGradientColors(colors: string[]): AccentPair | null {
-  for (const color of colors) {
-    const hsl = parseColorToHsl(color);
-    if (hsl && hsl.s > 0.1) return buildAccentPair(hsl.h, hsl.s);
-  }
-  return null;
-}
-
 /**
  * Three-stop gradient palette built from the current accent's hue, for UI
  * elements (shader washes, decorative gradients) that need an analogous
