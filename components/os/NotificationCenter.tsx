@@ -5,6 +5,7 @@ import { Terminal, Image as ImageIcon, Sparkles } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
 import { GlassCard } from "@/components/liquid-glass/glass-card";
 import { useCodingStats } from "@/hooks/useCodingStats";
+import { useAppearance } from "@/hooks/useAppearance";
 import { useSystemStore } from "@/store/systemStore";
 import styles from "./DesktopChrome.module.css";
 
@@ -16,6 +17,7 @@ interface NotificationCenterProps {
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 
 const CalendarWidget = () => {
+  const appearance = useAppearance();
   const now = new Date();
   const year = now.getFullYear();
   const month = now.getMonth();
@@ -29,16 +31,16 @@ const CalendarWidget = () => {
   ];
 
   return (
-    <GlassCard tint={0.78} blur={10} className={`${styles.calendarWidget} rounded-2xl p-3.5`}>
+    <GlassCard tint={appearance === "light" ? 0.93 : 0.78} blur={10} className={`${styles.calendarWidget} rounded-2xl p-3.5`}>
       <div className="mb-2 flex items-baseline justify-between">
-        <span className="text-[13px] font-semibold text-os-accent">
+        <span className="text-[13px] font-semibold text-os-accent-text">
           {now.toLocaleDateString("en-US", { month: "long" })}
         </span>
-        <span className="text-[13px] font-medium text-white/60">{year}</span>
+        <span className="text-[13px] font-medium text-os-ink/60">{year}</span>
       </div>
       <div className="grid grid-cols-7 gap-y-1 text-center">
         {WEEKDAYS.map((d, i) => (
-          <span key={i} className="text-[10px] font-semibold text-white/60">
+          <span key={i} className="text-[10px] font-semibold text-os-ink/60">
             {d}
           </span>
         ))}
@@ -48,7 +50,7 @@ const CalendarWidget = () => {
             className={
               day === today
                 ? "mx-auto flex h-5 w-5 items-center justify-center rounded-full bg-os-accent text-[10px] font-bold text-white"
-                : "text-[11px] text-white/75"
+                : "text-[11px] text-os-ink/75"
             }
           >
             {day ?? ""}
@@ -77,20 +79,20 @@ const GithubWidget = () => {
         ];
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xl">
+    <div className="rounded-2xl border border-os-ink/10 bg-os-widget p-3.5 backdrop-blur-xl">
       <div className="mb-2.5 flex items-center gap-2">
-        <FaGithub className="h-4 w-4 text-white/80" />
-        <span className="text-[13px] font-semibold text-white/90">
+        <FaGithub className="h-4 w-4 text-os-ink/80" />
+        <span className="text-[13px] font-semibold text-os-ink/90">
           @{github?.handle ?? "abhijeet8080"}
         </span>
       </div>
       <div className="grid grid-cols-4 gap-1 text-center">
         {stats.map((s) => (
           <div key={s.label}>
-            <div className="text-[15px] font-bold text-white">
+            <div className="text-[15px] font-bold text-os-ink">
               {loading ? "–" : s.value ?? 0}
             </div>
-            <div className="text-[9px] uppercase tracking-wide text-white/45">
+            <div className="text-[9px] uppercase tracking-wide text-os-ink/60">
               {s.label}
             </div>
           </div>
@@ -151,7 +153,7 @@ export const NotificationCenter = ({
               <GithubWidget />
 
               {focusDND && (
-                <div className="rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-center text-[11px] text-white/50 backdrop-blur-xl">
+                <div className="rounded-2xl border border-os-ink/10 bg-os-widget px-3.5 py-2.5 text-center text-[11px] text-os-ink/60 backdrop-blur-xl">
                   Do Not Disturb is on — notifications are silenced
                 </div>
               )}
@@ -162,7 +164,7 @@ export const NotificationCenter = ({
                     key={n.title}
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xl"
+                    className="rounded-2xl border border-os-ink/10 bg-os-widget p-3.5 backdrop-blur-xl"
                   >
                     <div className="flex items-start gap-2.5">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-os-accent">
@@ -170,14 +172,14 @@ export const NotificationCenter = ({
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-[12px] font-semibold text-white/90">
+                          <span className="text-[12px] font-semibold text-os-ink/90">
                             {n.title}
                           </span>
-                          <span className="shrink-0 text-[10px] text-white/40">
+                          <span className="shrink-0 text-[10px] text-os-ink/60">
                             {n.time}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[11px] leading-relaxed text-white/60">
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-os-ink/60">
                           {n.body}
                         </p>
                       </div>

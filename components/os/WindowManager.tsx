@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useAppearance } from "@/hooks/useAppearance";
 import { useWindowStore } from "@/store/windowStore";
 import { AppWindow } from "./AppWindow";
 import {
@@ -19,6 +20,11 @@ const SettingsWindow = dynamic(() => import("@/components/windows/SettingsWindow
  */
 export const WindowManager = () => {
   const windows = useWindowStore((s) => s.windows);
+
+  const appearance = useAppearance();
+  useEffect(() => {
+    document.documentElement.dataset.appearance = appearance;
+  }, [appearance]);
 
   // Clicking anywhere outside a window (desktop, page content) minimizes the
   // active window — OS chrome (menu bar, dock, panels) is excluded.
@@ -49,19 +55,19 @@ export const WindowManager = () => {
           switch (win.type) {
             case "finder":
               return (
-                <AppWindow key={win.id} win={win} width={820} height={480}>
+                <AppWindow key={win.id} win={win} width={840} height={490}>
                   <ProjectsWindow id={win.id} />
                 </AppWindow>
               );
             case "terminal":
               return (
-                <AppWindow key={win.id} win={win} width={680} height={440}>
+                <AppWindow key={win.id} win={win} width={700} height={440}>
                   <TerminalWindow />
                 </AppWindow>
               );
             case "settings":
               return (
-                <AppWindow key={win.id} win={win} width={760} height={500}>
+                <AppWindow key={win.id} win={win} width={780} height={560}>
                   <SettingsWindow />
                 </AppWindow>
               );

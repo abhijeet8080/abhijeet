@@ -20,7 +20,7 @@ export const Equalizer = ({
     {[0, 1, 2].map((i) => (
       <span
         key={i}
-        className="eq-bar w-[3px] rounded-full bg-white/75"
+        className="eq-bar w-[3px] rounded-full bg-current opacity-75"
         style={{
           height: "100%",
           animationDelay: `${i * 0.16}s`,
@@ -42,7 +42,7 @@ export const TrackCover = ({
 }) => (
   <div
     className={cn(
-      "flex shrink-0 items-center justify-center rounded-xl border border-white/10 shadow-lg",
+      "flex shrink-0 items-center justify-center rounded-xl border border-os-ink/10 shadow-lg",
       className
     )}
     style={{
@@ -75,14 +75,14 @@ const UpNextRow = ({ index }: { index: number }) => {
       }}
       className={cn(
         "flex cursor-default items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors",
-        isActive ? "bg-white/10" : "hover:bg-white/5"
+        isActive ? "bg-os-ink/10" : "hover:bg-os-ink/5"
       )}
     >
       <TrackCover track={track} className="h-7 w-7 rounded-md" />
       <span
         className={cn(
           "flex-1 truncate text-[12px]",
-          isActive ? "font-semibold text-white" : "text-white/75"
+          isActive ? "font-semibold text-os-ink" : "text-os-ink/75"
         )}
       >
         {track.title}
@@ -136,16 +136,16 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -6 }}
             transition={OS_MENU_TRANSITION}
-            className="fixed right-2 top-8 z-[10500] w-[min(340px,calc(100vw-16px))] rounded-[18px] border border-white/10 bg-[#1E1E20]/80 p-3.5 shadow-2xl backdrop-blur-2xl select-none sm:right-14"
+            className="fixed right-2 top-8 z-[10500] w-[min(340px,calc(100vw-16px))] rounded-[18px] border border-os-ink/10 bg-os-panel text-os-ink p-3.5 shadow-2xl backdrop-blur-2xl select-none sm:right-14"
           >
             {/* Track row */}
             <div className="flex items-center gap-3">
               <TrackCover track={track} className="h-14 w-14" />
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[13px] font-semibold text-white/90">
+                <div className="truncate text-[13px] font-semibold text-os-ink/90">
                   {track.title}
                 </div>
-                <div className="truncate text-[11px] text-white/50">
+                <div className="truncate text-[11px] text-os-ink/60">
                   {track.artist}
                 </div>
               </div>
@@ -159,7 +159,7 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
                   playClick();
                   prev();
                 }}
-                className="text-white/70 transition-colors hover:text-white"
+                className="text-os-ink/70 transition-colors hover:text-os-ink"
                 aria-label="Previous track"
               >
                 <SkipBack className="h-5 w-5 fill-current" />
@@ -169,7 +169,7 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
                   playClick();
                   toggle();
                 }}
-                className="text-white transition-transform hover:scale-105 active:scale-95"
+                className="text-os-ink transition-transform hover:scale-105 active:scale-95"
                 aria-label={isPlaying ? "Pause" : "Play"}
               >
                 {isPlaying ? (
@@ -183,7 +183,7 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
                   playClick();
                   next();
                 }}
-                className="text-white/70 transition-colors hover:text-white"
+                className="text-os-ink/70 transition-colors hover:text-os-ink"
                 aria-label="Next track"
               >
                 <SkipForward className="h-5 w-5 fill-current" />
@@ -193,7 +193,7 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
             {/* Progress */}
             <div className="mt-3.5">
               <div
-                className="relative h-1.5 w-full cursor-pointer rounded-full bg-white/15"
+                className="relative h-1.5 w-full cursor-pointer rounded-full bg-os-ink/15"
                 onClick={handleSeek}
                 role="slider"
                 aria-label="Seek"
@@ -206,15 +206,15 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
                   style={{ width: `${pct}%` }}
                 />
               </div>
-              <div className="mt-1.5 flex items-center justify-between text-[11px] tabular-nums text-white/55">
+              <div className="mt-1.5 flex items-center justify-between text-[11px] tabular-nums text-os-ink/55">
                 <span>{formatTime(currentTime)}</span>
                 <span>-{formatTime(remaining)}</span>
               </div>
             </div>
 
             {/* Up next */}
-            <div className="mt-2 border-t border-white/10 pt-2.5">
-              <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/40">
+            <div className="mt-2 border-t border-os-ink/10 pt-2.5">
+              <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-os-ink/60">
                 Up Next
               </div>
               <div className="flex flex-col gap-0.5">

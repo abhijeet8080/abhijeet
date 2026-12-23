@@ -33,6 +33,10 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
+  --color-os-ink: var(--os-ink);
+  --color-os-accent-text: var(--os-accent-text);
+  --color-os-panel: var(--os-panel);
+  --color-os-widget: var(--os-widget);
   --color-os-accent: var(--os-accent);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -99,6 +103,11 @@
   --input: hsl(242 25% 4%);
   --ring: hsl(193 85% 66%);
   --os-accent: #0a84ff;
+  /* System surfaces (windows, menus, panels). Page sections stay dark. */
+  --os-ink: #fff;
+  --os-accent-text: var(--os-accent);
+  --os-panel: rgb(28 28 32 / 85%);
+  --os-widget: rgb(255 255 255 / 5%);
   --success: hsl(152 70% 45%);
   --success-bg: hsla(152, 70%, 15%, 0.15);
   --success-border: hsla(152, 70%, 45%, 0.25);
@@ -121,6 +130,13 @@
   --sidebar-accent-foreground: hsl(240 15% 95%);
   --sidebar-border: hsl(240 20% 12%);
   --sidebar-ring: hsl(193 85% 66%);
+}
+
+[data-appearance="light"] {
+  --os-ink: #1d1d1f;
+  --os-accent-text: color-mix(in srgb, var(--os-accent) 52%, black);
+  --os-panel: rgb(246 247 249 / 88%);
+  --os-widget: rgb(250 251 252 / 78%);
 }
 
 @layer base {

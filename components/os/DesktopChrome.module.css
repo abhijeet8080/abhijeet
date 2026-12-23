@@ -40,47 +40,72 @@
 }
 
 .popover {
-  border: 1px solid rgb(227 231 255 / 24%);
-  background: rgb(19 21 33 / 82%);
+  --popover-bg: rgb(19 21 33 / 82%);
+  --popover-edge: rgb(227 231 255 / 24%);
+  --popover-hover: #262d44;
+  --panel-top: rgb(31 34 49 / 82%);
+  --panel-bottom: rgb(15 16 29 / 90%);
+  --tile-edge: rgb(228 232 255 / 11%);
+  --tile-top: rgb(233 237 255 / 10%);
+  --tile-bottom: rgb(227 233 255 / 5%);
+  border: 1px solid var(--popover-edge);
+  background: var(--popover-bg);
   backdrop-filter: blur(30px) saturate(135%);
   box-shadow: 0 16px 38px rgb(4 5 13 / 45%), inset 0 1px 0 rgb(255 255 255 / 12%);
-  color: #f6f6fc;
+  color: var(--os-ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   letter-spacing: normal;
   text-shadow: none;
 }
 
+:global([data-appearance="light"]) .popover {
+  --popover-bg: rgb(250 251 253 / 84%);
+  --popover-edge: rgb(0 0 0 / 14%);
+  --popover-hover: #3a5578;
+  --panel-top: rgb(247 249 252 / 84%);
+  --panel-bottom: rgb(232 236 242 / 88%);
+  --tile-edge: rgb(0 0 0 / 7%);
+  --tile-top: rgb(255 255 255 / 86%);
+  --tile-bottom: rgb(255 255 255 / 62%);
+}
+
 .menuItem:hover:not(:disabled),
 .menuItem:focus-visible {
-  background: color-mix(in srgb, var(--os-accent) 47%, #262d44);
+  background: color-mix(in srgb, var(--os-accent) 47%, var(--popover-hover));
   color: white;
 }
 
 .controlPanel {
   background:
     radial-gradient(ellipse at 90% 0%, color-mix(in srgb, var(--os-accent) 28%, transparent), transparent 53%),
-    linear-gradient(155deg, rgb(31 34 49 / 82%), rgb(15 16 29 / 90%));
+    linear-gradient(155deg, var(--panel-top), var(--panel-bottom));
 }
 
 .controlTile {
-  border: 1px solid rgb(228 232 255 / 11%);
-  background: linear-gradient(150deg, rgb(233 237 255 / 10%), rgb(227 233 255 / 5%));
+  border: 1px solid var(--tile-edge);
+  background: linear-gradient(150deg, var(--tile-top), var(--tile-bottom));
   box-shadow: inset 0 1px rgb(255 255 255 / 5%);
 }
 
 .glassSlider label {
-  color: white;
+  color: var(--os-ink);
   font-weight: 600;
 }
 
 .glassSlider svg {
-  color: rgb(255 255 255 / 75%);
+  color: color-mix(in srgb, var(--os-ink) 75%, transparent);
 }
 
 .calendarWidget {
   --glass-tint: #20222c;
   background-color: rgb(32 34 44 / var(--glass-card-tint-dark));
   border-color: rgb(255 255 255 / 14%);
+}
+
+:global([data-appearance="light"]) .calendarWidget {
+  --glass-tint: #fafbfc;
+  background-color: rgb(250 251 252 / 78%);
+  border-color: rgb(0 0 0 / 8%);
 }
 
 button.controlTile:hover {
@@ -93,9 +118,14 @@ button.controlTile:hover {
 }
 
 .toggleIcon {
-  background: rgb(227 233 255 / 10%);
+  background: color-mix(in srgb, var(--os-ink) 10%, transparent);
   box-shadow: inset 0 1px rgb(255 255 255 / 8%);
-  color: #d9dcee;
+  color: color-mix(in srgb, var(--os-ink) 82%, transparent);
+}
+
+:global([data-appearance="light"]) [aria-pressed="true"] .toggleIcon {
+  background: color-mix(in srgb, var(--os-accent) 80%, #20304a);
+  color: white;
 }
 
 [aria-pressed="true"] .toggleIcon {
@@ -104,13 +134,60 @@ button.controlTile:hover {
   color: color-mix(in srgb, var(--os-accent) 68%, #152a5d);
 }
 
-/* The blur follows the moving wallpaper; --dock-tint (sampled from the pixels
-   under the dock) deepens it so each wallpaper gives its own glass color. */
+/* Spotlight: a clear slab of glass with a frosted pane, like the windows. */
+.spotlight {
+  --spotlight-pane: rgb(24 25 28 / 70%);
+  --spotlight-edge: rgb(255 255 255 / 20%);
+  position: relative;
+  border-radius: 28px;
+  padding: 10px;
+  background: var(--os-panel);
+  backdrop-filter: blur(40px) saturate(180%);
+  box-shadow: 0 0 0 0.5px var(--spotlight-edge);
+}
+
+:global([data-appearance="light"]) .spotlight {
+  --spotlight-pane: rgb(255 255 255 / 78%);
+  --spotlight-edge: rgb(255 255 255 / 80%);
+}
+
+.spotlight::before {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 35%), 0 28px 70px rgb(0 0 0 / 42%);
+  content: "";
+}
+
+.spotlightPane {
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.spotlight[data-glass-ready] .spotlightPane {
+  background: var(--spotlight-pane);
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: inset 0 0 0 0.5px var(--spotlight-edge), 0 4px 18px rgb(0 0 0 / 14%);
+}
+
+/* Darkened so white text reads on every wallpaper's accent. */
+.spotlightActive {
+  background: color-mix(in srgb, var(--os-accent) 50%, #16324a);
+}
+
 .dock {
   --dock-ink: 255 255 255;
   --dock-shine: 20%;
-  position: relative;
+}
+
+/* The blur follows the moving wallpaper; --dock-tint (sampled from the pixels
+   under the dock) deepens it so each wallpaper gives its own glass color. */
+.dockShelf {
+  position: absolute;
+  inset: 0;
   border: 0.5px solid rgb(255 255 255 / 34%);
+  border-radius: inherit;
   background:
     linear-gradient(180deg, rgb(255 255 255 / var(--dock-shine)), rgb(255 255 255 / 7%)),
     color-mix(in srgb, var(--dock-tint) 24%, transparent);
@@ -123,9 +200,43 @@ button.controlTile:hover {
   transition: --dock-tint 700ms ease;
 }
 
+.dockFrost {
+  display: none;
+}
+
+/* Once the liquid glass draws, the frost only covers its middle and melts away
+   towards the rim, where the glass stays clear and bends the wallpaper. */
+.dockShelf[data-glass-ready] .dockFrost {
+  --fade: transparent 3px, #000 15px, #000 calc(100% - 15px), transparent calc(100% - 3px);
+  position: absolute;
+  display: block;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / var(--dock-shine)), rgb(255 255 255 / 7%)),
+    color-mix(in srgb, var(--dock-tint) 30%, transparent);
+  backdrop-filter: blur(9px) saturate(130%);
+  mask-image: linear-gradient(90deg, var(--fade)), linear-gradient(180deg, var(--fade));
+  mask-composite: intersect;
+}
+
+/* The glass draws no shadow of its own. */
+.dockShelf[data-glass-ready]::before {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 22%), 0 10px 30px rgb(0 0 0 / 26%);
+  content: "";
+}
+
 :global([data-dock-tone="light"]) .dock[data-over-wallpaper="true"] {
   --dock-ink: 20 24 32;
   --dock-shine: 46%;
+}
+
+:global([data-appearance="light"]) .dock[data-over-window="true"] {
+  --dock-ink: 20 24 32;
 }
 
 .dockCell button > span {
@@ -199,9 +310,14 @@ button.controlTile:hover {
 @media (prefers-reduced-transparency: reduce) {
   .menuBar::before,
   .popover,
-  .dock {
+  .spotlight,
+  .dockShelf {
     background: #1c1e2c;
     backdrop-filter: none;
+  }
+
+  :global([data-appearance="light"]) :is(.popover, .spotlight) {
+    background: #f3f5f8;
   }
 }
 

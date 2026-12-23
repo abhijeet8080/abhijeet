@@ -26,6 +26,7 @@ import {
   MacFolderIcon,
 } from "./icons";
 import { cn } from "@/lib/utils";
+import { DockGlass, redrawGlass } from "./GlassSlab";
 import styles from "./DesktopChrome.module.css";
 import { PROJECTS_WINDOW, useWindowStore, type WindowType } from "@/store/windowStore";
 import { useSystemStore } from "@/store/systemStore";
@@ -171,6 +172,7 @@ const MinimizedPreview = () => (
 
 export const Dock = () => {
   const mouseX = useMotionValue(Infinity);
+  const shelfRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   const reducedMotion = useReducedMotion();
   const pathname = usePathname();
@@ -250,6 +252,11 @@ export const Dock = () => {
 
   const minimizedWindows = Object.values(windows).filter(
     (w) => w.isOpen && w.isMinimized
+  );
+
+  /** A full-size window, not the wallpaper, is what shows through the glass. */
+  const overWindow = Object.values(windows).some(
+    (w) => w.isOpen && w.isMaximized && !w.isMinimized && !w.isClosing
   );
 
   // Peek the dock whenever a window is freshly minimized, like the genie
@@ -380,6 +387,7 @@ export const Dock = () => {
             : "0%",
         }}
         transition={{ type: "spring", stiffness: 380, damping: 34 }}
+        onUpdate={() => redrawGlass(shelfRef.current)}
         className="fixed bottom-2 left-1/2 z-[600] -translate-x-1/2"
       >
         <div
@@ -393,30 +401,38 @@ export const Dock = () => {
             mouseX.set(Infinity);
           }}
           onMouseMove={(e) => mouseX.set(e.clientX)}
-          data-over-wallpaper={pinned}
-          className={cn(styles.dock, "flex max-w-[calc(100vw-12px)] items-end gap-[3px] overflow-x-auto rounded-[18px] px-1.5 pt-1.5 pb-2 md:gap-0.5 md:overflow-visible md:rounded-[22px] md:px-2 md:pt-1.5 md:pb-2.5")}
+          data-over-wallpaper={pinned && !overWindow}
+          data-over-window={overWindow}
+          className={cn(styles.dock, "relative rounded-[20px] md:rounded-[26px]")}
         >
-          {APPS.map(renderApp)}
+          {/* The glass is its own layer, so magnified icons can rise out of it. */}
+          <div ref={shelfRef} data-glass-host="" className={styles.dockShelf} aria-hidden>
+            <DockGlass />
+            <div className={styles.dockFrost} />
+          </div>
+          <div className="relative flex max-w-[calc(100vw-12px)] items-end gap-[3px] overflow-x-auto px-2 pt-2 pb-2.5 md:gap-0.5 md:overflow-visible md:px-3 md:pt-2.5 md:pb-3.5">
+            {APPS.map(renderApp)}
 
-          {/* Like macOS: folders, minimized windows and Trash sit past the divider */}
-          <div className={styles.dockDivider} />
-          {renderApp(WORK_FOLDER)}
-          {minimizedWindows.map((w) => (
-            <DockCell
-              key={w.id}
-              label={w.title}
-              ariaLabel={`Restore ${w.title}`}
-              mouseX={mouseX}
-              iconSize={iconSize}
-              onActivate={() => {
-                playClick();
-                focusWindow(w.id);
-              }}
-            >
-              <MinimizedPreview />
-            </DockCell>
-          ))}
-          {renderApp(TRASH)}
+            {/* Like macOS: folders, minimized windows and Trash sit past the divider */}
+            <div className={styles.dockDivider} />
+            {renderApp(WORK_FOLDER)}
+            {minimizedWindows.map((w) => (
+              <DockCell
+                key={w.id}
+                label={w.title}
+                ariaLabel={`Restore ${w.title}`}
+                mouseX={mouseX}
+                iconSize={iconSize}
+                onActivate={() => {
+                  playClick();
+                  focusWindow(w.id);
+                }}
+              >
+                <MinimizedPreview />
+              </DockCell>
+            ))}
+            {renderApp(TRASH)}
+          </div>
         </div>
       </motion.div>
     </>

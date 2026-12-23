@@ -10,12 +10,14 @@ import {
   SkipForward,
   Wifi,
   Radio,
+  SunMoon,
 } from "lucide-react";
 import { useSystemStore } from "@/store/systemStore";
 import { useMusicStore } from "@/store/musicStore";
 import { PLAYLIST } from "@/constant/music";
 import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
 import { Icon } from "@/components/liquid-glass/controls/Icon";
+import { useAppearance } from "@/hooks/useAppearance";
 import { useAccentStore } from "@/store/accentStore";
 import { TrackCover } from "./NowPlaying";
 import { playClick } from "@/lib/sounds";
@@ -60,7 +62,7 @@ const ToggleCard = ({
       <span className="block truncate text-[13px] leading-snug font-semibold">
         {label}
       </span>
-      <span className="block truncate text-[11px] leading-snug text-white/67">
+      <span className="block truncate text-[11px] leading-snug text-os-ink/67">
         {sublabel}
       </span>
     </span>
@@ -82,13 +84,14 @@ const SliderRow = ({
   onChange: (v: number) => void;
   glassReady: boolean;
 }) => {
+  const appearance = useAppearance();
   const accent = useAccentStore((state) => state.osAccent);
   const percent = Math.round(value * 100);
   const changePercent = (next: number) => onChange(next / 100);
 
   return (
     <div className={cn(styles.controlTile, "relative rounded-[17px] px-3 py-2.5")}>
-      <span className="absolute top-3 right-3 text-[11px] text-white/65" aria-hidden>
+      <span className="absolute top-3 right-3 text-[11px] text-os-ink/65" aria-hidden>
         {percent}%
       </span>
       {glassReady ? (
@@ -100,7 +103,7 @@ const SliderRow = ({
             onChange={changePercent}
             showValue={false}
             size="sm"
-            theme="dark"
+            theme={appearance}
             color={accent}
             startIcon={icon}
           />
@@ -109,7 +112,7 @@ const SliderRow = ({
         <>
           <span className="block text-[13px] font-semibold">{label}</span>
           <div className="mt-2 flex h-6 items-center gap-2.5">
-            <Icon name={icon} className="size-4 shrink-0 text-white/75" />
+            <Icon name={icon} className="size-4 shrink-0 text-os-ink/75" />
             <input
               type="range"
               min={min}
@@ -140,7 +143,7 @@ const NowPlayingCard = () => {
       <TrackCover track={track} className="size-10 rounded-[10px]" />
       <div className="min-w-0 flex-1">
         <div className="truncate text-[13px] font-semibold">{track.title}</div>
-        <div className="truncate text-[11px] text-white/65">{track.artist}</div>
+        <div className="truncate text-[11px] text-os-ink/65">{track.artist}</div>
       </div>
       <button
         type="button"
@@ -148,7 +151,7 @@ const NowPlayingCard = () => {
           playClick();
           toggle();
         }}
-        className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-os-ink/10 text-os-ink transition-colors hover:bg-os-ink/20"
         aria-label={isPlaying ? "Pause" : "Play"}
       >
         {isPlaying ? (
@@ -164,7 +167,7 @@ const NowPlayingCard = () => {
             playClick();
             next();
           }}
-          className="grid size-7 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/15 hover:text-white"
+          className="grid size-7 shrink-0 place-items-center rounded-full text-os-ink/70 transition-colors hover:bg-os-ink/15 hover:text-os-ink"
           aria-label="Next track"
         >
           <SkipForward className="h-4 w-4 fill-current" />
@@ -209,7 +212,9 @@ export const ControlCenter = ({ open, onClose }: ControlCenterProps) => {
     toggleFocus,
     setBrightness,
     setVolume,
+    setAppearance,
   } = useSystemStore();
+  const appearance = useAppearance();
 
   return (
     <AnimatePresence>
@@ -266,6 +271,13 @@ export const ControlCenter = ({ open, onClose }: ControlCenterProps) => {
                 onToggle={toggleFocus}
               />
             </div>
+            <ToggleCard
+              icon={SunMoon}
+              label="Dark Mode"
+              sublabel={appearance === "dark" ? "On" : "Off"}
+              active={appearance === "dark"}
+              onToggle={() => setAppearance(appearance === "dark" ? "light" : "dark")}
+            />
 
             <div className="flex flex-col gap-2">
               <SliderRow

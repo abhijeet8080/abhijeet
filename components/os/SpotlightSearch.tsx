@@ -16,16 +16,20 @@ import {
   Image as ImageIcon,
   Lock,
   RotateCw,
+  SunMoon,
 } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa6";
 import { toast } from "sonner";
 import { useWindowStore } from "@/store/windowStore";
+import { useAppearance } from "@/hooks/useAppearance";
 import { useSystemStore } from "@/store/systemStore";
 import { useSectionNavigation } from "@/lib/navigation";
 import { playClick, playPop } from "@/lib/sounds";
 import { OS_MENU_TRANSITION } from "@/lib/motion";
 import { profile, socials } from "@/constant";
 import { cn } from "@/lib/utils";
+import { PanelGlass, redrawGlass } from "./GlassSlab";
+import styles from "./DesktopChrome.module.css";
 
 interface SpotlightSearchProps {
   open: boolean;
@@ -54,10 +58,13 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
   }
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const glassRef = useRef<HTMLDivElement>(null);
   const goSection = useSectionNavigation();
 
   const openWindow = useWindowStore((s) => s.openWindow);
   const lock = useSystemStore((s) => s.lock);
+  const setAppearance = useSystemStore((s) => s.setAppearance);
+  const appearance = useAppearance();
 
   const items = useMemo<SpotItem[]>(
     () => [
@@ -126,6 +133,14 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
         run: () => openWindow("settings", "settings", "System Settings"),
       },
       {
+        id: "appearance",
+        name: "Switch Light / Dark Mode",
+        group: "Actions",
+        icon: SunMoon,
+        keywords: ["appearance", "theme"],
+        run: () => setAppearance(appearance === "dark" ? "light" : "dark"),
+      },
+      {
         id: "lock",
         name: "Lock Screen",
         group: "Actions",
@@ -145,7 +160,7 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
         },
       },
     ],
-    [goSection, lock, openWindow]
+    [appearance, goSection, lock, openWindow, setAppearance]
   );
 
   const filtered = useMemo(() => {
@@ -211,7 +226,7 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-black/30 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-black/10"
             onClick={onClose}
           />
           <motion.div
@@ -219,85 +234,89 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: -8 }}
             transition={OS_MENU_TRANSITION}
+            onUpdate={() => redrawGlass(glassRef.current)}
             className="pointer-events-none absolute inset-x-0 top-[16vh] mx-auto w-[min(600px,92vw)]"
           >
-            <div className="pointer-events-auto overflow-hidden rounded-2xl border border-white/10 bg-[#1C1C1E]/85 shadow-2xl backdrop-blur-2xl">
-              <div className="flex h-14 items-center gap-3 border-b border-white/10 px-4">
-                <Search className="h-5 w-5 shrink-0 text-white/50" />
-                <input
-                  ref={inputRef}
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value);
-                    setActiveIndex(0);
-                  }}
-                  placeholder="Spotlight Search"
-                  className="w-full bg-transparent text-lg text-white outline-none placeholder:text-white/35"
-                />
-              </div>
+            <div ref={glassRef} data-glass-host="" className={cn(styles.spotlight, "pointer-events-auto")}>
+              <PanelGlass />
+              <div className={styles.spotlightPane}>
+                <div className="flex h-14 items-center gap-3 border-b border-os-ink/10 px-4">
+                  <Search className="h-5 w-5 shrink-0 text-os-ink/60" />
+                  <input
+                    ref={inputRef}
+                    value={query}
+                    onChange={(event) => {
+                      setQuery(event.target.value);
+                      setActiveIndex(0);
+                    }}
+                    placeholder="Spotlight Search"
+                    className="w-full bg-transparent text-lg text-os-ink outline-none placeholder:text-os-ink/50"
+                  />
+                </div>
 
-              <div ref={listRef} className="max-h-[320px] overflow-y-auto py-2">
-                {groups.length === 0 && (
-                  <div className="px-4 py-6 text-center text-sm text-white/40">
-                    No results for “{query}”
-                  </div>
-                )}
-                {groups.map((group) => (
-                  <div key={group.name}>
-                    <div className="px-4 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">
-                      {group.name}
+                <div ref={listRef} className="max-h-[320px] overflow-y-auto p-2">
+                  {groups.length === 0 && (
+                    <div className="px-4 py-6 text-center text-sm text-os-ink/60">
+                      No results for “{query}”
                     </div>
-                    {group.items.map((item) => {
-                      flatIndex += 1;
-                      const idx = flatIndex;
-                      const isActive = idx === activeIndex;
-                      return (
-                        <button
-                          key={item.id}
-                          data-index={idx}
-                          onMouseEnter={() => setActiveIndex(idx)}
-                          onClick={() => {
-                            playClick();
-                            onClose();
-                            item.run();
-                          }}
-                          className={cn(
-                            "flex w-full cursor-default items-center gap-3 px-4 py-2.5 text-left",
-                            isActive ? "bg-os-accent text-white" : "text-white/85"
-                          )}
-                        >
-                          <item.icon
+                  )}
+                  {groups.map((group) => (
+                    <div key={group.name}>
+                      <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-os-ink/60">
+                        {group.name}
+                      </div>
+                      {group.items.map((item) => {
+                        flatIndex += 1;
+                        const idx = flatIndex;
+                        const isActive = idx === activeIndex;
+                        return (
+                          <button
+                            key={item.id}
+                            data-index={idx}
+                            onMouseEnter={() => setActiveIndex(idx)}
+                            onClick={() => {
+                              playClick();
+                              onClose();
+                              item.run();
+                            }}
                             className={cn(
-                              "h-5 w-5 shrink-0",
-                              isActive ? "text-white" : "text-white/60"
-                            )}
-                          />
-                          <span className="flex-1 truncate text-sm">
-                            {item.name}
-                          </span>
-                          <span
-                            className={cn(
-                              "text-xs",
-                              isActive ? "text-white/70" : "text-white/35"
+                              "flex w-full cursor-default items-center gap-3 rounded-xl px-3 py-2.5 text-left",
+                              isActive ? cn(styles.spotlightActive, "text-white") : "text-os-ink/85"
                             )}
                           >
-                            {item.group === "Applications"
-                              ? "Application"
-                              : item.group === "Sections"
-                                ? "Section"
-                                : "Action"}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
+                            <item.icon
+                              className={cn(
+                                "h-5 w-5 shrink-0",
+                                isActive ? "text-white" : "text-os-ink/60"
+                              )}
+                            />
+                            <span className="flex-1 truncate text-sm">
+                              {item.name}
+                            </span>
+                            <span
+                              className={cn(
+                                "text-xs",
+                                isActive ? "text-white/85" : "text-os-ink/60"
+                              )}
+                            >
+                              {item.group === "Applications"
+                                ? "Application"
+                                : item.group === "Sections"
+                                  ? "Section"
+                                  : "Action"}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
 
-              <div className="flex items-center gap-4 border-t border-white/10 px-4 py-2 text-[11px] text-white/40">
-                <span>↑↓ Navigate</span>
-                <span>↵ Open</span>
-                <span>esc Close</span>
+                <div className="flex items-center gap-4 border-t border-os-ink/10 px-4 py-2 text-[11px] text-os-ink/60">
+                  <span>↑↓ Navigate</span>
+                  <span>↵ Open</span>
+                  <span>esc Close</span>
+                </div>
               </div>
             </div>
           </motion.div>

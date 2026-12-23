@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useWindowStore } from "@/store/windowStore";
 import { scrollToSection } from "@/lib/navigation";
 import { playThocc, playError } from "@/lib/sounds";
+import styles from "@/components/os/WindowSurface.module.css";
+import { cn } from "@/lib/utils";
 import { profile, socials, experience, selected_works, works } from "@/constant";
 import { skillsData } from "@/constant/skills";
 
@@ -235,32 +237,35 @@ export const TerminalWindow = () => {
     }
   };
 
-
   return (
     <div
       data-analytics-private
-      className="flex h-full flex-col bg-[#0D0D0F]/95 font-mono"
+      className={cn(styles.terminalPane, "flex h-full flex-col font-mono")}
       onClick={() => inputRef.current?.focus()}
     >
       <div
+        data-window-drag
+        className="grid h-[62px] shrink-0 cursor-default place-items-center px-20 font-[system-ui] text-[13px] font-bold select-none"
+      >
+        <span className="max-w-full truncate">abhijeet — zsh — 80×24</span>
+      </div>
+      <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto px-3 py-2 text-[13px] leading-relaxed"
+        className="min-h-0 flex-1 overflow-y-auto px-5 pb-4 text-[13px] leading-relaxed"
       >
         {lines.map((line) => (
           <div
             key={line.id}
             className={
-              line.kind === "input"
-                ? "whitespace-pre-wrap text-white/90"
-                : line.kind === "error"
-                  ? "whitespace-pre-wrap text-[#FF5F57]"
-                  : "whitespace-pre-wrap text-[#28C840]/90"
+              line.kind === "error"
+                  ? "whitespace-pre-wrap text-(--window-error)"
+                  : "whitespace-pre-wrap"
             }
           >
             {line.kind === "input" ? (
               <>
-                <span className="text-os-accent">{PROMPT}</span>
-                <span className="text-white/50"> {CWD} % </span>
+                <span className="font-semibold text-(--window-accent)">{PROMPT}</span>
+                <span className="text-(--window-muted)"> {CWD} % </span>
                 {line.text}
               </>
             ) : (
@@ -271,14 +276,14 @@ export const TerminalWindow = () => {
 
         {/* Active prompt line */}
         <div className="flex items-center whitespace-pre">
-          <span className="text-os-accent">{PROMPT}</span>
-          <span className="text-white/50"> {CWD} % </span>
+          <span className="font-semibold text-(--window-accent)">{PROMPT}</span>
+          <span className="text-(--window-muted)"> {CWD} % </span>
           <input
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}
-            className="flex-1 bg-transparent text-white/90 caret-[#28C840] outline-none"
+            className="flex-1 min-w-0 bg-transparent caret-(--window-accent) outline-none"
             spellCheck={false}
             autoComplete="off"
             autoCapitalize="off"

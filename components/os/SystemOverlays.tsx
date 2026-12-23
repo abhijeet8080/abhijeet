@@ -12,6 +12,7 @@ export const BrightnessOverlay = () => {
   const brightness = useSystemStore((s) => s.brightness);
   return (
     <div
+      data-glass-skip
       className="pointer-events-none fixed inset-0 z-[9000] bg-black transition-opacity duration-200"
       style={{ opacity: (1 - brightness) * 0.65 }}
       aria-hidden

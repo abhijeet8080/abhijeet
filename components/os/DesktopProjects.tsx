@@ -11,6 +11,7 @@ export const DesktopProjects = () => {
     <button
       type="button"
       data-os-chrome
+      data-on-desktop
       aria-label="Open Projects folder"
       onClick={() => {
         playClick();

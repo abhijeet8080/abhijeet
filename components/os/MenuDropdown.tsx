@@ -40,7 +40,7 @@ export const MenuDropdown = ({
         >
           {items.map((item, i) =>
             item.divider ? (
-              <div key={`divider-${i}`} className="mx-2 my-1 h-px bg-white/10" />
+              <div key={`divider-${i}`} className="mx-2 my-1 h-px bg-os-ink/10" />
             ) : (
               <button
                 key={`${item.label}-${i}`}
@@ -51,8 +51,8 @@ export const MenuDropdown = ({
                   styles.menuItem,
                   "group flex min-h-7 w-full cursor-default items-center justify-between gap-6 rounded-[7px] px-2.5 text-left text-[13px] select-none",
                   item.disabled
-                    ? "text-white/35"
-                    : "text-white/95"
+                    ? "text-os-ink/35"
+                    : "text-os-ink/95"
                 )}
               >
                 <span className="truncate">{item.label}</span>
@@ -61,8 +61,8 @@ export const MenuDropdown = ({
                     className={cn(
                       "shrink-0 text-[12px]",
                       item.disabled
-                        ? "text-white/25"
-                        : "text-white/40 group-hover:text-white/80"
+                        ? "text-os-ink/25"
+                        : "text-os-ink/55 group-hover:text-white/80"
                     )}
                   >
                     {item.shortcut}
