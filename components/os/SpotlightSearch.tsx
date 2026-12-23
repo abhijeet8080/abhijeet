@@ -28,7 +28,7 @@ import { playClick, playPop } from "@/lib/sounds";
 import { OS_MENU_TRANSITION } from "@/lib/motion";
 import { profile, socials } from "@/constant";
 import { cn } from "@/lib/utils";
-import { PanelGlass, redrawGlass } from "./GlassSlab";
+import { GlassPanel } from "./GlassPanel";
 import styles from "./DesktopChrome.module.css";
 
 interface SpotlightSearchProps {
@@ -58,7 +58,6 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
   }
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const glassRef = useRef<HTMLDivElement>(null);
   const goSection = useSectionNavigation();
 
   const openWindow = useWindowStore((s) => s.openWindow);
@@ -229,97 +228,92 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
             className="absolute inset-0 bg-black/10"
             onClick={onClose}
           />
-          <motion.div
+          <GlassPanel
+            size="large"
             initial={{ opacity: 0, scale: 0.97, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: -8 }}
             transition={OS_MENU_TRANSITION}
-            onUpdate={() => redrawGlass(glassRef.current)}
-            className="pointer-events-none absolute inset-x-0 top-[16vh] mx-auto w-[min(600px,92vw)]"
+            wrapperClassName="absolute inset-x-0 top-[16vh] mx-auto w-[min(600px,92vw)]"
           >
-            <div ref={glassRef} data-glass-host="" className={cn(styles.spotlight, "pointer-events-auto")}>
-              <PanelGlass />
-              <div className={styles.spotlightPane}>
-                <div className="flex h-14 items-center gap-3 border-b border-os-ink/10 px-4">
-                  <Search className="h-5 w-5 shrink-0 text-os-ink/60" />
-                  <input
-                    ref={inputRef}
-                    value={query}
-                    onChange={(event) => {
-                      setQuery(event.target.value);
-                      setActiveIndex(0);
-                    }}
-                    placeholder="Spotlight Search"
-                    className="w-full bg-transparent text-lg text-os-ink outline-none placeholder:text-os-ink/50"
-                  />
-                </div>
-
-                <div ref={listRef} className="max-h-[320px] overflow-y-auto p-2">
-                  {groups.length === 0 && (
-                    <div className="px-4 py-6 text-center text-sm text-os-ink/60">
-                      No results for “{query}”
-                    </div>
-                  )}
-                  {groups.map((group) => (
-                    <div key={group.name}>
-                      <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-os-ink/60">
-                        {group.name}
-                      </div>
-                      {group.items.map((item) => {
-                        flatIndex += 1;
-                        const idx = flatIndex;
-                        const isActive = idx === activeIndex;
-                        return (
-                          <button
-                            key={item.id}
-                            data-index={idx}
-                            onMouseEnter={() => setActiveIndex(idx)}
-                            onClick={() => {
-                              playClick();
-                              onClose();
-                              item.run();
-                            }}
-                            className={cn(
-                              "flex w-full cursor-default items-center gap-3 rounded-xl px-3 py-2.5 text-left",
-                              isActive ? cn(styles.spotlightActive, "text-white") : "text-os-ink/85"
-                            )}
-                          >
-                            <item.icon
-                              className={cn(
-                                "h-5 w-5 shrink-0",
-                                isActive ? "text-white" : "text-os-ink/60"
-                              )}
-                            />
-                            <span className="flex-1 truncate text-sm">
-                              {item.name}
-                            </span>
-                            <span
-                              className={cn(
-                                "text-xs",
-                                isActive ? "text-white/85" : "text-os-ink/60"
-                              )}
-                            >
-                              {item.group === "Applications"
-                                ? "Application"
-                                : item.group === "Sections"
-                                  ? "Section"
-                                  : "Action"}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-4 border-t border-os-ink/10 px-4 py-2 text-[11px] text-os-ink/60">
-                  <span>↑↓ Navigate</span>
-                  <span>↵ Open</span>
-                  <span>esc Close</span>
-                </div>
-              </div>
+            <div className="flex h-14 items-center gap-3 border-b border-os-ink/10 px-4">
+              <Search className="h-5 w-5 shrink-0 text-os-ink/60" />
+              <input
+                ref={inputRef}
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setActiveIndex(0);
+                }}
+                placeholder="Spotlight Search"
+                className="w-full bg-transparent text-lg text-os-ink outline-none placeholder:text-os-ink/50"
+              />
             </div>
-          </motion.div>
+
+            <div ref={listRef} className="max-h-[320px] overflow-y-auto p-2">
+              {groups.length === 0 && (
+                <div className="px-4 py-6 text-center text-sm text-os-ink/60">
+                  No results for “{query}”
+                </div>
+              )}
+              {groups.map((group) => (
+                <div key={group.name}>
+                  <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-os-ink/60">
+                    {group.name}
+                  </div>
+                  {group.items.map((item) => {
+                    flatIndex += 1;
+                    const idx = flatIndex;
+                    const isActive = idx === activeIndex;
+                    return (
+                      <button
+                        key={item.id}
+                        data-index={idx}
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        onClick={() => {
+                          playClick();
+                          onClose();
+                          item.run();
+                        }}
+                        className={cn(
+                          "flex w-full cursor-default items-center gap-3 rounded-xl px-3 py-2.5 text-left",
+                          isActive ? cn(styles.accentFill, "text-white") : "text-os-ink/85"
+                        )}
+                      >
+                        <item.icon
+                          className={cn(
+                            "h-5 w-5 shrink-0",
+                            isActive ? "text-white" : "text-os-ink/60"
+                          )}
+                        />
+                        <span className="flex-1 truncate text-sm">
+                          {item.name}
+                        </span>
+                        <span
+                          className={cn(
+                            "text-xs",
+                            isActive ? "text-white/85" : "text-os-ink/60"
+                          )}
+                        >
+                          {item.group === "Applications"
+                            ? "Application"
+                            : item.group === "Sections"
+                              ? "Section"
+                              : "Action"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-4 border-t border-os-ink/10 px-4 py-2 text-[11px] text-os-ink/60">
+              <span>↑↓ Navigate</span>
+              <span>↵ Open</span>
+              <span>esc Close</span>
+            </div>
+          </GlassPanel>
         </div>
       )}
     </AnimatePresence>

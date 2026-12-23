@@ -27,13 +27,15 @@ const PANEL_TINT = {
   light: { tint: 0.2, optics: { ...SLAB, tintColor: "#ffffff" } },
 };
 
-// The dock's color comes from the wallpaper, on the frost that lies over the slab.
-const DOCK_TINT = { tint: 0.05, optics: { ...SLAB, tintColor: "#ffffff" } };
+// The dock and menu bar get their color from the frost that lies over the slab.
+const BAR_TINT = { tint: 0.05, optics: { ...SLAB, tintColor: "#ffffff" } };
 
 interface GlassSlabProps {
   tint: number;
   optics: GlassOptics;
   enabled?: boolean;
+  /** Follow the moving wallpaper. Off, it redraws only on scroll or movement. */
+  live?: boolean;
 }
 
 /**
@@ -41,7 +43,7 @@ interface GlassSlabProps {
  * keeps its plain frosted look where WebGL is missing or the visitor asked for
  * less transparency.
  */
-const GlassSlab = ({ tint, optics, enabled = true }: GlassSlabProps) => {
+const GlassSlab = ({ tint, optics, enabled = true, live = true }: GlassSlabProps) => {
   const wallpaperMoves = useAnimatedGraphics("video");
   const lessTransparency = useMediaQuery("(prefers-reduced-transparency: reduce)");
 
@@ -51,19 +53,19 @@ const GlassSlab = ({ tint, optics, enabled = true }: GlassSlabProps) => {
       swell={false}
       tint={tint}
       optics={optics}
-      live={wallpaperMoves}
+      live={live && wallpaperMoves}
       except={ABOVE}
       disabled={!enabled || lessTransparency}
     />
   );
 };
 
-/** For windows and Spotlight: follows the light or dark appearance. */
-export const PanelGlass = ({ enabled }: { enabled?: boolean }) => (
-  <GlassSlab {...PANEL_TINT[useAppearance()]} enabled={enabled} />
+/** For windows, Spotlight and cards: follows the light or dark appearance. */
+export const PanelGlass = (props: Pick<GlassSlabProps, "enabled" | "live">) => (
+  <GlassSlab {...PANEL_TINT[useAppearance()]} {...props} />
 );
 
-export const DockGlass = () => <GlassSlab {...DOCK_TINT} />;
+export const BarGlass = () => <GlassSlab {...BAR_TINT} />;
 
 /** Glass bends what is behind it, so it has to redraw when its element moves. */
 export const redrawGlass = (host: Element | null) =>

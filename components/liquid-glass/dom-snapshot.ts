@@ -11,7 +11,7 @@
 // can never become a WebGL texture. Used by `material="clear"` glass, by GlassBadge and,
 // through `drawAround`, for what every rim mirrors of the page around it.
 //
-// COPY THIS FILE VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
+// COPY THIS FILE VERBATIM (but keep the one marked "Local fix"). MIT — https://github.com/bilalgursen/liquid-glass
 
 type Box = { x: number; y: number; w: number; h: number }
 type Drawable = HTMLImageElement | HTMLCanvasElement | HTMLVideoElement
@@ -673,9 +673,15 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     const opacity = parentOpacity * Number(style.opacity)
     if (opacity < 0.01) return
     if (!isDeferred && element !== root && (style.position === 'fixed' || style.position === 'sticky')) {
-      deferred.push({ element, opacity: parentOpacity })
       found?.pinned.push(element)
-      return
+      // Local fix, not in the original: a fixed element with a negative z-index (the desktop
+      // wallpaper) lies beneath the page, so it is painted in place and not over everything.
+      if (Number(style.zIndex) < 0) {
+        if (found) found.touched = true
+      } else {
+        deferred.push({ element, opacity: parentOpacity })
+        return
+      }
     }
     const drawChildren = () => {
       const inFlexOrGrid = /flex|grid/.test(style.display)

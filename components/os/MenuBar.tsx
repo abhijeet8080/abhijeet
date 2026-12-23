@@ -25,6 +25,7 @@ import { useSectionNavigation } from "@/lib/navigation";
 import { playClick } from "@/lib/sounds";
 import { profile } from "@/constant";
 import { cn } from "@/lib/utils";
+import { BarGlass } from "./GlassSlab";
 import styles from "./DesktopChrome.module.css";
 
 type PanelKind = "none" | "control" | "notifications" | "music";
@@ -322,6 +323,11 @@ export const MenuBar = () => {
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         className={cn(styles.menuBar, "fixed inset-x-0 top-0 z-[10000] flex h-7 items-center justify-between px-2 text-[13px] font-medium select-none md:px-3")}
       >
+        <div data-glass-host="" className={styles.menuShelf} aria-hidden>
+          <BarGlass />
+          <div className={styles.menuFrost} />
+        </div>
+
         {/* ── Left: Apple + app + menus ── */}
         <div className="flex min-w-0 items-center gap-0.5 md:gap-1">
           <div className="relative">

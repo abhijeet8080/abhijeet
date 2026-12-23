@@ -7,13 +7,30 @@
   text-shadow: 0 1px 6px rgb(0 0 0 / 65%);
 }
 
-.menuBar::before {
+/* A sheet of glass that runs off the screen on three sides, so that only its
+   bottom edge is seen to bend the page. */
+.menuShelf {
   position: absolute;
   z-index: -1;
-  inset: 0;
-  background: linear-gradient(180deg, rgb(11 13 24 / 72%), rgb(11 13 24 / 32%));
-  content: "";
+  inset: -28px -28px 0;
+  background: linear-gradient(180deg, rgb(11 13 24 / 72%) 50%, rgb(11 13 24 / 32%));
   pointer-events: none;
+}
+
+.menuFrost {
+  display: none;
+}
+
+/* Dark behind the white menu titles, clear again at the bent edge. */
+.menuShelf[data-glass-ready] .menuFrost {
+  position: absolute;
+  display: block;
+  inset: 0;
+  background:
+    linear-gradient(rgb(11 13 24 / 50%), rgb(11 13 24 / 50%)),
+    color-mix(in srgb, var(--dock-tint) 14%, transparent);
+  backdrop-filter: blur(9px) saturate(130%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 9px), rgb(0 0 0 / 25%));
 }
 
 .menuButton {
@@ -96,18 +113,6 @@
   color: color-mix(in srgb, var(--os-ink) 75%, transparent);
 }
 
-.calendarWidget {
-  --glass-tint: #20222c;
-  background-color: rgb(32 34 44 / var(--glass-card-tint-dark));
-  border-color: rgb(255 255 255 / 14%);
-}
-
-:global([data-appearance="light"]) .calendarWidget {
-  --glass-tint: #fafbfc;
-  background-color: rgb(250 251 252 / 78%);
-  border-color: rgb(0 0 0 / 8%);
-}
-
 button.controlTile:hover {
   background-color: rgb(224 231 255 / 8%);
 }
@@ -134,24 +139,25 @@ button.controlTile:hover {
   color: color-mix(in srgb, var(--os-accent) 68%, #152a5d);
 }
 
-/* Spotlight: a clear slab of glass with a frosted pane, like the windows. */
-.spotlight {
-  --spotlight-pane: rgb(24 25 28 / 70%);
-  --spotlight-edge: rgb(255 255 255 / 20%);
+/* Spotlight and cards: a clear slab with a frosted pane, like the windows. */
+.slab {
+  --slab-rim: 10px;
+  --slab-pane: rgb(24 25 28 / 70%);
+  --slab-edge: rgb(255 255 255 / 20%);
   position: relative;
   border-radius: 28px;
-  padding: 10px;
+  padding: var(--slab-rim);
   background: var(--os-panel);
   backdrop-filter: blur(40px) saturate(180%);
-  box-shadow: 0 0 0 0.5px var(--spotlight-edge);
+  box-shadow: 0 0 0 0.5px var(--slab-edge);
 }
 
-:global([data-appearance="light"]) .spotlight {
-  --spotlight-pane: rgb(255 255 255 / 78%);
-  --spotlight-edge: rgb(255 255 255 / 80%);
+:global([data-appearance="light"]) .slab {
+  --slab-pane: rgb(255 255 255 / 78%);
+  --slab-edge: rgb(255 255 255 / 80%);
 }
 
-.spotlight::before {
+.slab::before {
   position: absolute;
   z-index: -2;
   inset: 0;
@@ -160,19 +166,32 @@ button.controlTile:hover {
   content: "";
 }
 
-.spotlightPane {
+.slabPane {
   overflow: hidden;
   border-radius: 18px;
 }
 
-.spotlight[data-glass-ready] .spotlightPane {
-  background: var(--spotlight-pane);
+.slabCard {
+  --slab-rim: 7px;
+  border-radius: 22px;
+}
+
+.slabCard::before {
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 24%);
+}
+
+.slabCard .slabPane {
+  border-radius: 15px;
+}
+
+.slab[data-glass-ready] .slabPane {
+  background: var(--slab-pane);
   backdrop-filter: blur(22px) saturate(140%);
-  box-shadow: inset 0 0 0 0.5px var(--spotlight-edge), 0 4px 18px rgb(0 0 0 / 14%);
+  box-shadow: inset 0 0 0 0.5px var(--slab-edge), 0 4px 18px rgb(0 0 0 / 14%);
 }
 
 /* Darkened so white text reads on every wallpaper's accent. */
-.spotlightActive {
+.accentFill {
   background: color-mix(in srgb, var(--os-accent) 50%, #16324a);
 }
 
@@ -308,15 +327,15 @@ button.controlTile:hover {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .menuBar::before,
+  .menuShelf,
   .popover,
-  .spotlight,
+  .slab,
   .dockShelf {
     background: #1c1e2c;
     backdrop-filter: none;
   }
 
-  :global([data-appearance="light"]) :is(.popover, .spotlight) {
+  :global([data-appearance="light"]) :is(.popover, .slab) {
     background: #f3f5f8;
   }
 }

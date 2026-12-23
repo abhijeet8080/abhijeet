@@ -1,12 +1,14 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Terminal, Image as ImageIcon, Sparkles } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
-import { GlassCard } from "@/components/liquid-glass/glass-card";
 import { useCodingStats } from "@/hooks/useCodingStats";
-import { useAppearance } from "@/hooks/useAppearance";
 import { useSystemStore } from "@/store/systemStore";
+import { cn } from "@/lib/utils";
+import { GlassPanel } from "./GlassPanel";
+import { redrawGlass } from "./GlassSlab";
 import styles from "./DesktopChrome.module.css";
 
 interface NotificationCenterProps {
@@ -16,8 +18,7 @@ interface NotificationCenterProps {
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 
-const CalendarWidget = () => {
-  const appearance = useAppearance();
+const CalendarWidget = ({ live }: { live: boolean }) => {
   const now = new Date();
   const year = now.getFullYear();
   const month = now.getMonth();
@@ -31,16 +32,16 @@ const CalendarWidget = () => {
   ];
 
   return (
-    <GlassCard tint={appearance === "light" ? 0.93 : 0.78} blur={10} className={`${styles.calendarWidget} rounded-2xl p-3.5`}>
+    <GlassPanel size="card" live={live} paneClassName="p-3">
       <div className="mb-2 flex items-baseline justify-between">
         <span className="text-[13px] font-semibold text-os-accent-text">
           {now.toLocaleDateString("en-US", { month: "long" })}
         </span>
-        <span className="text-[13px] font-medium text-os-ink/60">{year}</span>
+        <span className="text-[13px] font-medium text-os-ink/70">{year}</span>
       </div>
       <div className="grid grid-cols-7 gap-y-1 text-center">
         {WEEKDAYS.map((d, i) => (
-          <span key={i} className="text-[10px] font-semibold text-os-ink/60">
+          <span key={i} className="text-[10px] font-semibold text-os-ink/70">
             {d}
           </span>
         ))}
@@ -49,7 +50,7 @@ const CalendarWidget = () => {
             key={i}
             className={
               day === today
-                ? "mx-auto flex h-5 w-5 items-center justify-center rounded-full bg-os-accent text-[10px] font-bold text-white"
+                ? cn(styles.accentFill, "mx-auto flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white")
                 : "text-[11px] text-os-ink/75"
             }
           >
@@ -57,11 +58,11 @@ const CalendarWidget = () => {
           </span>
         ))}
       </div>
-    </GlassCard>
+    </GlassPanel>
   );
 };
 
-const GithubWidget = () => {
+const GithubWidget = ({ live }: { live: boolean }) => {
   const { github, loading } = useCodingStats();
   const stats =
     github && github.totalContributions !== null
@@ -79,7 +80,7 @@ const GithubWidget = () => {
         ];
 
   return (
-    <div className="rounded-2xl border border-os-ink/10 bg-os-widget p-3.5 backdrop-blur-xl">
+    <GlassPanel size="card" live={live} paneClassName="p-3">
       <div className="mb-2.5 flex items-center gap-2">
         <FaGithub className="h-4 w-4 text-os-ink/80" />
         <span className="text-[13px] font-semibold text-os-ink/90">
@@ -92,16 +93,15 @@ const GithubWidget = () => {
             <div className="text-[15px] font-bold text-os-ink">
               {loading ? "–" : s.value ?? 0}
             </div>
-            <div className="text-[9px] uppercase tracking-wide text-os-ink/60">
+            <div className="text-[9px] uppercase tracking-wide text-os-ink/70">
               {s.label}
             </div>
           </div>
         ))}
       </div>
-    </div>
+    </GlassPanel>
   );
 };
-
 
 const NOTIFICATIONS = [
   {
@@ -129,6 +129,12 @@ export const NotificationCenter = ({
   onClose,
 }: NotificationCenterProps) => {
   const focusDND = useSystemStore((s) => s.focusDND);
+  const asideRef = useRef<HTMLElement>(null);
+  // Several live cards over the page's busy sections would halve the frame
+  // rate, and the wallpaper is too blurred there for its movement to show.
+  const [live] = useState(
+    () => typeof window !== "undefined" && window.scrollY < window.innerHeight / 2
+  );
 
   return (
     <AnimatePresence>
@@ -141,6 +147,10 @@ export const NotificationCenter = ({
             aria-hidden
           />
           <motion.aside
+            ref={asideRef}
+            onUpdate={() =>
+              asideRef.current?.querySelectorAll("[data-glass-host]").forEach(redrawGlass)
+            }
             data-os-chrome
             initial={{ x: 380, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
@@ -149,25 +159,27 @@ export const NotificationCenter = ({
             className="fixed bottom-0 right-0 top-7 z-[10500] w-[min(360px,100vw)] select-none overflow-y-auto p-3"
           >
             <div className="flex flex-col gap-3">
-              <CalendarWidget />
-              <GithubWidget />
+              <CalendarWidget live={live} />
+              <GithubWidget live={live} />
 
               {focusDND && (
-                <div className="rounded-2xl border border-os-ink/10 bg-os-widget px-3.5 py-2.5 text-center text-[11px] text-os-ink/60 backdrop-blur-xl">
+                <GlassPanel size="card" live={live} paneClassName="px-3 py-2.5 text-center text-[11px] text-os-ink/70">
                   Do Not Disturb is on — notifications are silenced
-                </div>
+                </GlassPanel>
               )}
 
               {!focusDND &&
                 NOTIFICATIONS.map((n) => (
-                  <motion.div
+                  <GlassPanel
                     key={n.title}
+                    size="card"
+                    live={live}
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="rounded-2xl border border-os-ink/10 bg-os-widget p-3.5 backdrop-blur-xl"
+                    paneClassName="p-3"
                   >
                     <div className="flex items-start gap-2.5">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-os-accent">
+                      <span className={cn(styles.accentFill, "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg")}>
                         <n.icon className="h-3.5 w-3.5 text-white" />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -175,16 +187,16 @@ export const NotificationCenter = ({
                           <span className="text-[12px] font-semibold text-os-ink/90">
                             {n.title}
                           </span>
-                          <span className="shrink-0 text-[10px] text-os-ink/60">
+                          <span className="shrink-0 text-[10px] text-os-ink/70">
                             {n.time}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[11px] leading-relaxed text-os-ink/60">
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-os-ink/70">
                           {n.body}
                         </p>
                       </div>
                     </div>
-                  </motion.div>
+                  </GlassPanel>
                 ))}
             </div>
           </motion.aside>
