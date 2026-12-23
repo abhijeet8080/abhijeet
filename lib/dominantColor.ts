@@ -227,33 +227,24 @@ export function paletteFromAccent(accent: string): string[] {
   ];
 }
 
-export interface BackdropTone {
-  /** Average color of the pixels, as "rgb(r g b)". */
-  tint: string;
-  /** Whether those pixels are bright enough to need dark foreground marks. */
-  tone: "light" | "dark";
-}
-
-/** Averages RGBA pixels and classifies them by perceived brightness. */
-export function averageTone(data: ArrayLike<number>): BackdropTone {
+/** Averages RGBA pixels into one "rgb(r g b)" color. */
+export function averageColor(data: ArrayLike<number>): string {
   const sum = [0, 0, 0];
   const count = Math.max(1, data.length / 4);
   for (let i = 0; i < data.length; i += 4) {
     for (let c = 0; c < 3; c++) sum[c] += data[i + c];
   }
-  const [r, g, b] = sum.map((v) => Math.round(v / count));
-  const brightness = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return { tint: `rgb(${r} ${g} ${b})`, tone: brightness > 0.62 ? "light" : "dark" };
+  return `rgb(${sum.map((v) => Math.round(v / count)).join(" ")})`;
 }
 
 /**
- * Tone of the wallpaper directly behind the dock: the bottom-center of the
+ * Color of the wallpaper directly behind the dock: the bottom-center of the
  * media, after the same centered crop that `object-fit: cover` applies.
  */
-export function extractDockTone(
+export function extractDockTint(
   source: HTMLImageElement | HTMLVideoElement,
   viewport: { width: number; height: number }
-): BackdropTone | null {
+): string | null {
   const isVideo = source instanceof HTMLVideoElement;
   const width = isVideo ? source.videoWidth : source.naturalWidth;
   const height = isVideo ? source.videoHeight : source.naturalHeight;
@@ -275,7 +266,7 @@ export function extractDockTone(
       (width - dockWidth) / 2, bottom - dockHeight, dockWidth, dockHeight,
       0, 0, 32, 8
     );
-    return averageTone(ctx.getImageData(0, 0, 32, 8).data);
+    return averageColor(ctx.getImageData(0, 0, 32, 8).data);
   } catch {
     return null;
   }

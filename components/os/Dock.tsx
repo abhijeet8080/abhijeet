@@ -408,7 +408,6 @@ export const Dock = () => {
           {/* The glass is its own layer, so magnified icons can rise out of it. */}
           <div ref={shelfRef} data-glass-host="" className={styles.dockShelf} aria-hidden>
             <BarGlass />
-            <div className={styles.dockFrost} />
           </div>
           <div className="relative flex max-w-[calc(100vw-12px)] items-end gap-[3px] overflow-x-auto px-2 pt-2 pb-2.5 md:gap-0.5 md:overflow-visible md:px-3 md:pt-2.5 md:pb-3.5">
             {APPS.map(renderApp)}

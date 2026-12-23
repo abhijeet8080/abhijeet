@@ -1,24 +1,14 @@
-"use client";
-
-import { useSyncExternalStore } from "react";
+import { getWallpaper } from "@/constant/wallpapers";
 import { useSystemStore } from "@/store/systemStore";
+import { useWallpaperStore } from "@/store/wallpaperStore";
 
-const LIGHT_QUERY = "(prefers-color-scheme: light)";
-
-const subscribe = (onChange: () => void) => {
-  const media = window.matchMedia(LIGHT_QUERY);
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
-};
-
-/** The appearance in effect, with "auto" resolved to the device setting. */
+/**
+ * The appearance in effect. "auto" follows the wallpaper by the same rule as the
+ * name on the desktop: white text, or dark text on the bright scenes.
+ */
 export const useAppearance = (): "light" | "dark" => {
   const appearance = useSystemStore((s) => s.appearance);
-  const deviceIsLight = useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(LIGHT_QUERY).matches,
-    () => false
-  );
+  const darkText = useWallpaperStore((s) => getWallpaper(s.currentId).darkText);
   if (appearance !== "auto") return appearance;
-  return deviceIsLight ? "light" : "dark";
+  return darkText ? "light" : "dark";
 };

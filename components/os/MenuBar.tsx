@@ -21,6 +21,7 @@ import { NowPlaying, Equalizer } from "./NowPlaying";
 import { useMusicStore } from "@/store/musicStore";
 import { PROJECTS_WINDOW, useWindowStore } from "@/store/windowStore";
 import { useSystemStore } from "@/store/systemStore";
+import { useOverPage } from "@/hooks/useOverPage";
 import { useSectionNavigation } from "@/lib/navigation";
 import { playClick } from "@/lib/sounds";
 import { profile } from "@/constant";
@@ -33,6 +34,7 @@ type PanelKind = "none" | "control" | "notifications" | "music";
 export const MenuBar = () => {
   const pathname = usePathname();
   const goSection = useSectionNavigation();
+  const overPage = useOverPage();
 
   const [time, setTime] = useState("");
   const [timeShort, setTimeShort] = useState("");
@@ -318,6 +320,7 @@ export const MenuBar = () => {
       <motion.div
         ref={menuRef}
         data-os-chrome
+        data-over-wallpaper={pathname === "/" && !overPage}
         initial={{ y: -30 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
@@ -325,7 +328,6 @@ export const MenuBar = () => {
       >
         <div data-glass-host="" className={styles.menuShelf} aria-hidden>
           <BarGlass />
-          <div className={styles.menuFrost} />
         </div>
 
         {/* ── Left: Apple + app + menus ── */}
@@ -338,7 +340,7 @@ export const MenuBar = () => {
               aria-label="System menu"
               aria-expanded={activeMenu === "apple"}
             >
-              <span className="rounded-[5px] bg-white/14 px-[4px] py-[1px] text-[10px] leading-3 font-bold tracking-tight" aria-hidden>ak</span>
+              <span className="rounded-[5px] bg-current/14 px-[4px] py-[1px] text-[10px] leading-3 font-bold tracking-tight" aria-hidden>ak</span>
             </button>
             <MenuDropdown isOpen={activeMenu === "apple"} items={appleMenu} />
           </div>
@@ -385,7 +387,7 @@ export const MenuBar = () => {
             {wifi ? (
               <Wifi className="h-3.5 w-3.5" />
             ) : (
-              <WifiOff className="h-3.5 w-3.5 text-white/50" />
+              <WifiOff className="h-3.5 w-3.5 opacity-50" />
             )}
           </button>
 
@@ -394,8 +396,8 @@ export const MenuBar = () => {
             className={cn(styles.menuButton, "hidden cursor-default items-center gap-1 sm:flex")}
             aria-label={`Battery, ${batteryPct}%${battery?.charging ? ", charging" : ""}`}
           >
-            <span className="relative flex h-[11px] w-[21px] items-center rounded-[3px] border border-white/65 p-[1px] after:absolute after:-right-[3px] after:h-1 after:w-[1px] after:rounded-full after:bg-white/60" aria-hidden>
-              <span className="h-full rounded-[1px] bg-white/95" style={{ width: `${batteryPct}%` }} />
+            <span className="relative flex h-[11px] w-[21px] items-center rounded-[3px] border border-current/65 p-[1px] after:absolute after:-right-[3px] after:h-1 after:w-[1px] after:rounded-full after:bg-current/60" aria-hidden>
+              <span className="h-full rounded-[1px] bg-current" style={{ width: `${batteryPct}%` }} />
               {battery?.charging && <Zap className="absolute left-1/2 size-2.5 -translate-x-1/2 fill-current text-sky-400" />}
             </span>
           </button>

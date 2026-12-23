@@ -120,7 +120,7 @@ export const AppWindow = ({
         )}
       >
         {/* Only the front window is live glass; the ones behind stay frosted. */}
-        <PanelGlass enabled={isActive && !win.isMaximized} />
+        <PanelGlass large enabled={isActive && !win.isMaximized} />
         <div className={styles.shadow} aria-hidden />
         <div className={styles.controls}>
           <button

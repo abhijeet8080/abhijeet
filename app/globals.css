@@ -106,6 +106,10 @@
   --os-ink: #fff;
   --os-accent-text: var(--os-accent);
   --os-panel: rgb(28 28 32 / 85%);
+  /* Whatever sits right on the wallpaper: the name, buttons, menu bar, dock. */
+  --wall-ink: 255 255 255;
+  --wall-contrast: 0 0 0;
+  --wall-shadow: 0 1px 3px rgb(0 0 0 / 70%), 0 2px 10px rgb(0 0 0 / 35%);
   --success: hsl(152 70% 45%);
   --success-bg: hsla(152, 70%, 15%, 0.15);
   --success-border: hsla(152, 70%, 45%, 0.25);
@@ -128,6 +132,18 @@
   --sidebar-accent-foreground: hsl(240 15% 95%);
   --sidebar-border: hsl(240 20% 12%);
   --sidebar-ring: hsl(193 85% 66%);
+}
+
+[data-wallpaper-ink="dark"] {
+  --wall-ink: 2 6 23;
+  --wall-contrast: 255 255 255;
+  --wall-shadow: 0 0 2px white, 0 0 4px white;
+}
+
+.on-wallpaper {
+  color: rgb(var(--wall-ink));
+  text-shadow: var(--wall-shadow);
+  transition: color 700ms;
 }
 
 [data-appearance="light"] {

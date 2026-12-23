@@ -32,7 +32,7 @@
 
 :global([data-appearance="light"]) .window {
   --window-ink: #1d1d1f;
-  --window-muted: #505157;
+  --window-muted: #3a3b41;
   --window-bg: rgb(255 255 255 / 95%);
   --window-sidebar: rgb(240 245 246 / 66%);
   --window-edge: rgb(255 255 255 / 80%);

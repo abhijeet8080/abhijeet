@@ -53,7 +53,7 @@ export const MenuDropdown = ({
                   styles.menuItem,
                   "group flex min-h-7 w-full cursor-default items-center justify-between gap-6 rounded-[7px] px-2.5 text-left text-[13px] select-none",
                   item.disabled
-                    ? "text-os-ink/35"
+                    ? "text-os-ink/55"
                     : "text-os-ink/95"
                 )}
               >
@@ -63,7 +63,7 @@ export const MenuDropdown = ({
                     className={cn(
                       "shrink-0 text-[12px]",
                       item.disabled
-                        ? "text-os-ink/25"
+                        ? "text-os-ink/55"
                         : "text-os-ink/80 group-hover:text-white/85 group-focus-visible:text-white/85"
                     )}
                   >

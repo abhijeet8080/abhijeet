@@ -1,52 +1,62 @@
 .menuBar {
+  --menu-ink: 255 255 255;
   isolation: isolate;
-  color: #fafaff;
+  color: rgb(var(--menu-ink));
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   letter-spacing: normal;
-  text-shadow: 0 1px 6px rgb(0 0 0 / 65%);
+  transition: color 700ms;
 }
 
-/* A sheet of glass that runs off the screen on three sides, so that only its
-   bottom edge is seen to bend the page. */
+.menuButton {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 55%);
+}
+
+/* The same color as the name. Icons need the shadow as a filter. */
+.menuBar[data-over-wallpaper="true"] {
+  --menu-ink: var(--wall-ink);
+}
+
+.menuBar[data-over-wallpaper="true"] .menuButton {
+  text-shadow: var(--wall-shadow);
+}
+
+.menuBar[data-over-wallpaper="true"] .menuButton > :is(svg, [aria-hidden]) {
+  filter: drop-shadow(0 0 2px rgb(var(--wall-contrast) / 70%)) drop-shadow(0 1px 4px rgb(var(--wall-contrast) / 45%));
+}
+
+/* Over the wallpaper the bar is fully transparent. Once page text scrolls under
+   the titles, the dock's clear glass fades in to keep them apart. It reaches just
+   past the screen on three sides to hide its outline. */
 .menuShelf {
   position: absolute;
   z-index: -1;
-  inset: -28px -28px 0;
-  background: linear-gradient(180deg, rgb(11 13 24 / 72%) 50%, rgb(11 13 24 / 32%));
-  pointer-events: none;
-}
-
-.menuFrost {
-  display: none;
-}
-
-/* Dark behind the white menu titles, clear again at the bent edge. */
-.menuShelf[data-glass-ready] .menuFrost {
-  position: absolute;
-  display: block;
-  inset: 0;
+  inset: -2px -2px 0;
   background:
-    linear-gradient(rgb(11 13 24 / 50%), rgb(11 13 24 / 50%)),
-    color-mix(in srgb, var(--dock-tint) 14%, transparent);
-  backdrop-filter: blur(9px) saturate(130%);
-  mask-image: linear-gradient(180deg, #000 calc(100% - 9px), rgb(0 0 0 / 25%));
+    linear-gradient(180deg, rgb(255 255 255 / 20%), rgb(255 255 255 / 7%)),
+    color-mix(in srgb, var(--dock-tint) 24%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  pointer-events: none;
+  transition: opacity 300ms;
+}
+
+.menuBar[data-over-wallpaper="true"] .menuShelf {
+  opacity: 0;
 }
 
 .menuButton {
   min-height: 22px;
   border-radius: 8px;
   padding-inline: 8px;
-  transition: background-color 140ms, box-shadow 140ms;
+  transition: background-color 140ms;
 }
 
 .menuButton:hover {
-  background: rgb(255 255 255 / 11%);
+  background: rgb(var(--menu-ink) / 11%);
 }
 
 .menuButton[aria-expanded="true"] {
-  background: rgb(255 255 255 / 19%);
-  box-shadow: inset 0 1px rgb(255 255 255 / 10%);
+  background: rgb(var(--menu-ink) / 17%);
 }
 
 .menuButton:focus-visible,
@@ -180,34 +190,6 @@ button.controlTile:hover {
   border-radius: 11px;
 }
 
-.panelFrost {
-  display: none;
-}
-
-/* Like the dock: the frost covers the middle and melts away towards the rim,
-   where the glass stays clear. Shared by the panels and the windows. */
-[data-glass-ready] > .panelFrost {
-  --fade: transparent 3px, #000 15px, #000 calc(100% - 15px), transparent calc(100% - 3px);
-  position: absolute;
-  z-index: -1;
-  display: block;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    linear-gradient(180deg, rgb(18 20 24 / 44%), rgb(18 20 24 / 52%)),
-    color-mix(in srgb, var(--dock-tint) 18%, transparent);
-  backdrop-filter: blur(18px) saturate(150%);
-  mask-image: linear-gradient(90deg, var(--fade)), linear-gradient(180deg, var(--fade));
-  mask-composite: intersect;
-  pointer-events: none;
-}
-
-:global([data-appearance="light"]) [data-glass-ready] > .panelFrost {
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 58%), rgb(255 255 255 / 46%)),
-    color-mix(in srgb, var(--dock-tint) 14%, transparent);
-}
-
 /* Darkened so white text reads on every wallpaper's accent. */
 .accentFill {
   background: color-mix(in srgb, var(--os-accent) 50%, #16324a);
@@ -215,7 +197,6 @@ button.controlTile:hover {
 
 .dock {
   --dock-ink: 255 255 255;
-  --dock-shine: 20%;
 }
 
 /* The blur follows the moving wallpaper; --dock-tint (sampled from the pixels
@@ -226,7 +207,7 @@ button.controlTile:hover {
   border: 0.5px solid rgb(255 255 255 / 34%);
   border-radius: inherit;
   background:
-    linear-gradient(180deg, rgb(255 255 255 / var(--dock-shine)), rgb(255 255 255 / 7%)),
+    linear-gradient(180deg, rgb(255 255 255 / 20%), rgb(255 255 255 / 7%)),
     color-mix(in srgb, var(--dock-tint) 24%, transparent);
   backdrop-filter: blur(20px) saturate(160%);
   box-shadow:
@@ -235,26 +216,6 @@ button.controlTile:hover {
     inset 0 1px 0.5px rgb(255 255 255 / 38%),
     inset 0 -1px 0.5px rgb(255 255 255 / 12%);
   transition: --dock-tint 700ms ease;
-}
-
-.dockFrost {
-  display: none;
-}
-
-/* Once the liquid glass draws, the frost only covers its middle and melts away
-   towards the rim, where the glass stays clear and bends the wallpaper. */
-.dockShelf[data-glass-ready] .dockFrost {
-  --fade: transparent 3px, #000 15px, #000 calc(100% - 15px), transparent calc(100% - 3px);
-  position: absolute;
-  display: block;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / var(--dock-shine)), rgb(255 255 255 / 7%)),
-    color-mix(in srgb, var(--dock-tint) 30%, transparent);
-  backdrop-filter: blur(9px) saturate(130%);
-  mask-image: linear-gradient(90deg, var(--fade)), linear-gradient(180deg, var(--fade));
-  mask-composite: intersect;
 }
 
 /* The glass draws no shadow of its own. */
@@ -267,9 +228,8 @@ button.controlTile:hover {
   content: "";
 }
 
-:global([data-dock-tone="light"]) .dock[data-over-wallpaper="true"] {
-  --dock-ink: 20 24 32;
-  --dock-shine: 46%;
+.dock[data-over-wallpaper="true"] {
+  --dock-ink: var(--wall-ink);
 }
 
 :global([data-appearance="light"]) .dock[data-over-window="true"] {
@@ -292,6 +252,7 @@ button.controlTile:hover {
   height: 4px;
   border-radius: 50%;
   background: rgb(var(--dock-ink) / 88%);
+  box-shadow: 0 0 2px 0.5px rgb(var(--wall-contrast) / 45%);
   opacity: 0;
   transition: opacity 300ms, background-color 700ms;
 }
@@ -345,6 +306,15 @@ button.controlTile:hover {
 }
 
 @media (prefers-reduced-transparency: reduce) {
+  :global(:root) .menuBar[data-over-wallpaper] {
+    --menu-ink: 255 255 255;
+  }
+
+  /* Text needs a solid bar here. */
+  :global(:root) .menuBar .menuShelf {
+    opacity: 1;
+  }
+
   .menuShelf,
   .slab,
   .dockShelf {

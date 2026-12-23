@@ -145,7 +145,7 @@ const AppearancePane = () => {
         ))}
       </div>
       <p className="mt-4 text-xs text-(--window-muted)">
-        Changes windows, menus and panels. Auto follows your device.
+        Changes windows, menus and panels. Auto follows the wallpaper.
       </p>
     </fieldset>
   );

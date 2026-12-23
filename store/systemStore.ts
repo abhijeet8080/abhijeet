@@ -4,7 +4,7 @@ import { persist } from "zustand/middleware";
 export type Appearance = "light" | "dark" | "auto";
 
 interface SystemState {
-  /** Look of windows, menus and panels; "auto" follows the visitor's device. */
+  /** Look of windows, menus and panels; "auto" follows the wallpaper. */
   appearance: Appearance;
   setAppearance: (appearance: Appearance) => void;
   wifi: boolean;
@@ -37,7 +37,7 @@ interface SystemState {
 export const useSystemStore = create<SystemState>()(
   persist(
     (set) => ({
-      appearance: "dark",
+      appearance: "auto",
       setAppearance: (appearance) => set({ appearance }),
       wifi: true,
       bluetooth: false,
@@ -68,6 +68,9 @@ export const useSystemStore = create<SystemState>()(
     }),
     {
       name: "abhi-os:system",
+      version: 1,
+      // Before version 1 the text could not follow the wallpaper; now it does.
+      migrate: (saved) => ({ ...(saved as SystemState), appearance: "auto" as const }),
       partialize: (state) => ({
         appearance: state.appearance,
         wifi: state.wifi,

@@ -17,7 +17,7 @@ interface GlassPanelProps
   children: ReactNode;
 }
 
-/** One sheet of liquid glass, frosted behind its content and clear at the rim. */
+/** One piece of liquid glass with its content on it. */
 export const GlassPanel = ({
   size,
   live,
@@ -38,7 +38,7 @@ export const GlassPanel = ({
           size === "menu" && styles.slabMenu
         )}
       >
-        <PanelGlass live={live} />
+        <PanelGlass large={size === "large"} live={live} />
         <div className={cn(styles.slabPane, paneClassName)}>{children}</div>
       </div>
     </motion.div>
