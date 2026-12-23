@@ -8,7 +8,7 @@ import styles from "./DesktopChrome.module.css";
 
 interface GlassPanelProps
   extends Omit<HTMLMotionProps<"div">, "children" | "className"> {
-  size: "card" | "large";
+  size: "menu" | "card" | "large";
   live?: boolean;
   /** Classes for the element that places and animates the panel. */
   wrapperClassName?: string;
@@ -32,7 +32,11 @@ export const GlassPanel = ({
       <div
         ref={ref}
         data-glass-host=""
-        className={cn(styles.slab, size === "card" && styles.slabCard)}
+        className={cn(
+          styles.slab,
+          size === "card" && styles.slabCard,
+          size === "menu" && styles.slabMenu
+        )}
       >
         <PanelGlass live={live} />
         <div className={cn(styles.slabPane, paneClassName)}>{children}</div>

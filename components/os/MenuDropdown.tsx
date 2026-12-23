@@ -1,8 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { OS_MENU_TRANSITION } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { GlassPanel } from "./GlassPanel";
 import styles from "./DesktopChrome.module.css";
 
 export interface MenuItem {
@@ -27,16 +28,17 @@ export const MenuDropdown = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <motion.div
+        <GlassPanel
+          size="menu"
           initial={{ opacity: 0, scale: 0.96, y: -4 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: -4 }}
           transition={OS_MENU_TRANSITION}
-          className={cn(
-            styles.popover,
-            "absolute left-0 top-full z-50 mt-1.5 min-w-[220px] origin-top-left rounded-xl p-1.5",
+          wrapperClassName={cn(
+            "absolute left-0 top-full z-50 mt-1.5 min-w-[230px] origin-top-left",
             className
           )}
+          paneClassName={cn(styles.menuPane, "p-1")}
         >
           {items.map((item, i) =>
             item.divider ? (
@@ -62,7 +64,7 @@ export const MenuDropdown = ({
                       "shrink-0 text-[12px]",
                       item.disabled
                         ? "text-os-ink/25"
-                        : "text-os-ink/55 group-hover:text-white/80"
+                        : "text-os-ink/70 group-hover:text-white/85 group-focus-visible:text-white/85"
                     )}
                   >
                     {item.shortcut}
@@ -71,7 +73,7 @@ export const MenuDropdown = ({
               </button>
             )
           )}
-        </motion.div>
+        </GlassPanel>
       )}
     </AnimatePresence>
   );
