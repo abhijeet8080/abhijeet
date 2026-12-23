@@ -23,7 +23,7 @@ import {
   SettingsIcon,
   TerminalIcon,
   TrashIcon,
-  WorkFolderIcon,
+  MacFolderIcon,
 } from "./icons";
 import { cn } from "@/lib/utils";
 import styles from "./DesktopChrome.module.css";
@@ -68,7 +68,7 @@ const APPS: DockApp[] = [
   { id: "settings", name: "System Settings", icon: SettingsIcon, action: { kind: "window", id: "settings", type: "settings", title: "System Settings" } },
 ];
 
-const WORK_FOLDER: DockApp = { id: "work", name: "Work", icon: WorkFolderIcon, action: { kind: "scroll", target: "work" } };
+const WORK_FOLDER: DockApp = { id: "work", name: "Work", icon: MacFolderIcon, action: { kind: "scroll", target: "work" } };
 const TRASH: DockApp = { id: "trash", name: "Trash", icon: TrashIcon, action: { kind: "trash" } };
 
 /** Pointer distance (px) at which an icon stops magnifying. */

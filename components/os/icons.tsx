@@ -30,7 +30,7 @@ export const CodeIcon = dockIcon("/icons/mactahoe/visual-studio-code.svg");
 export const MailIcon = dockIcon("/icons/mactahoe/internet-mail.svg");
 export const TerminalIcon = dockIcon("/icons/mactahoe/terminal.svg");
 export const SettingsIcon = dockIcon("/icons/mactahoe/preferences-system.svg");
-export const WorkFolderIcon = dockIcon("/icons/mactahoe/folder.svg");
+export const MacFolderIcon = dockIcon("/icons/mactahoe/folder.svg");
 export const TrashIcon = dockIcon("/icons/mactahoe/user-trash.svg");
 export const LaunchpadIcon = dockIcon("/icons/launchpad.svg");
 
