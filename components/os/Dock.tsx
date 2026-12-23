@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   motion,
+  useAnimate,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
   type MotionValue,
@@ -21,8 +23,8 @@ import {
   SettingsIcon,
   TerminalIcon,
   TrashIcon,
+  WorkFolderIcon,
 } from "./icons";
-import { FolderIcon } from "./FolderIcon";
 import { cn } from "@/lib/utils";
 import styles from "./DesktopChrome.module.css";
 import { PROJECTS_WINDOW, useWindowStore, type WindowType } from "@/store/windowStore";
@@ -61,125 +63,116 @@ const APPS: DockApp[] = [
   { id: "about", name: "About", icon: AboutIcon, action: { kind: "scroll", target: "about" } },
   { id: "experience", name: "Experience", icon: ExperienceIcon, action: { kind: "scroll", target: "experience" } },
   { id: "skills", name: "Skills", icon: CodeIcon, action: { kind: "scroll", target: "skills" } },
-  { id: "work", name: "Work", icon: FolderIcon, action: { kind: "scroll", target: "work" } },
   { id: "contact", name: "Contact", icon: MailIcon, action: { kind: "scroll", target: "contact" } },
   { id: "terminal", name: "Terminal", icon: TerminalIcon, action: { kind: "window", id: "terminal", type: "terminal", title: "Terminal — zsh" } },
   { id: "settings", name: "System Settings", icon: SettingsIcon, action: { kind: "window", id: "settings", type: "settings", title: "System Settings" } },
 ];
 
-/** Distance-based magnification for one dock cell (static on mobile) */
-const useMagnify = (
-  mouseX: MotionValue<number>,
-  ref: React.RefObject<HTMLButtonElement | null>,
-  base: number,
-  max: number
-) => {
-  const distance = useTransform(mouseX, (val) => {
-    const bounds = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
-    return val - bounds.x - bounds.width / 2;
-  });
-  const widthSync = useTransform(distance, [-90, 0, 90], [base, max, base]);
-  return useSpring(widthSync, { mass: 0.1, stiffness: 220, damping: 14 });
-};
+const WORK_FOLDER: DockApp = { id: "work", name: "Work", icon: WorkFolderIcon, action: { kind: "scroll", target: "work" } };
+const TRASH: DockApp = { id: "trash", name: "Trash", icon: TrashIcon, action: { kind: "trash" } };
 
-const Tooltip = ({ label }: { label: string }) => (
-  <div className="pointer-events-none absolute -top-10 left-1/2 hidden -translate-x-1/2 rounded-lg border border-white/15 bg-[#252836]/95 px-2.5 py-1 text-[12px] font-medium whitespace-nowrap text-white/90 opacity-0 shadow-lg backdrop-blur-xl transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 md:block">
-    {label}
-  </div>
-);
+/** Pointer distance (px) at which an icon stops magnifying. */
+const MAGNIFY_RADIUS = 150;
 
-interface DockIconProps {
-  app: DockApp;
+interface DockCellProps {
+  label: string;
+  ariaLabel?: string;
   mouseX: MotionValue<number>;
-  isRunning: boolean;
   iconSize: [number, number];
-  onActivate: (app: DockApp) => void;
+  isRunning?: boolean;
+  /** Bounce like a launching macOS app when activated. */
+  bounces?: boolean;
+  onActivate: () => void;
+  className?: string;
+  children: React.ReactNode;
 }
 
-const DockIcon = ({
-  app,
+/**
+ * One dock slot. Its width follows the magnified icon so neighbours make room,
+ * but its height stays fixed: icons rise out of the shelf, as on macOS.
+ */
+const DockCell = ({
+  label,
+  ariaLabel = label,
   mouseX,
-  isRunning,
-  iconSize,
+  iconSize: [base, max],
+  isRunning = false,
+  bounces = false,
   onActivate,
-}: DockIconProps) => {
-  const ref = useRef<HTMLButtonElement>(null);
-  const size = useMagnify(mouseX, ref, iconSize[0], iconSize[1]);
+  className,
+  children,
+}: DockCellProps) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [iconRef, animate] = useAnimate<HTMLSpanElement>();
+  const reducedMotion = useReducedMotion();
+
+  const target = useTransform(mouseX, (x) => {
+    const bounds = ref.current?.getBoundingClientRect();
+    if (!bounds || !Number.isFinite(x)) return base;
+    const distance = Math.abs(x - bounds.x - bounds.width / 2);
+    if (distance >= MAGNIFY_RADIUS) return base;
+    // Cosine falloff gives the smooth wave of the macOS dock.
+    return base + ((max - base) * (1 + Math.cos((distance / MAGNIFY_RADIUS) * Math.PI))) / 2;
+  });
+  const size = useSpring(target, { mass: 0.1, stiffness: 320, damping: 24 });
+
+  const handleClick = () => {
+    if (bounces && !reducedMotion && iconRef.current) {
+      animate(
+        iconRef.current,
+        { y: [0, -26, 0, -12, 0] },
+        { duration: 0.85, times: [0, 0.28, 0.56, 0.78, 1], ease: ["easeOut", "easeIn", "easeOut", "easeIn"] }
+      );
+    }
+    onActivate();
+  };
 
   return (
-    <div className="group relative flex flex-col items-center">
-      <Tooltip label={app.name} />
-      <motion.button
-        ref={ref}
-        onClick={() => onActivate(app)}
-        style={{ width: size, height: size }}
-        whileTap={{ scale: 0.88 }}
-        className="grid cursor-default place-items-center rounded-xl"
-        aria-label={app.name}
-      >
-        <app.icon className="w-full" />
-      </motion.button>
-      <span
-        className={`absolute -bottom-[5px] h-[3px] w-[3px] rounded-full bg-white/90 shadow transition-opacity duration-300 ${
-          isRunning ? "opacity-100" : "opacity-0"
-        }`}
-      />
-    </div>
+    <motion.div
+      ref={ref}
+      style={{ width: size, height: base }}
+      className={cn(styles.dockCell, "relative shrink-0")}
+    >
+      <div className="group absolute inset-x-0 bottom-0 aspect-square">
+        <span aria-hidden className={styles.dockLabel}>
+          {label}
+        </span>
+        <button
+          type="button"
+          onClick={handleClick}
+          className="block h-full w-full cursor-default rounded-[24%]"
+          aria-label={ariaLabel}
+        >
+          <span ref={iconRef} className={cn("grid h-full w-full place-items-center", className)}>
+            {children}
+          </span>
+        </button>
+      </div>
+      <span className={styles.dockDot} data-running={isRunning} />
+    </motion.div>
   );
 };
 
-interface MinimizedThumbProps {
-  id: string;
-  title: string;
-  mouseX: MotionValue<number>;
-  iconSize: [number, number];
-}
-
-const MinimizedThumb = ({
-  id,
-  title,
-  mouseX,
-  iconSize,
-}: MinimizedThumbProps) => {
-  const ref = useRef<HTMLButtonElement>(null);
-  const size = useMagnify(mouseX, ref, iconSize[0], iconSize[1]);
-  const focusWindow = useWindowStore((s) => s.focusWindow);
-
-  return (
-    <div className="group relative flex flex-col items-center self-center">
-      <Tooltip label={title} />
-      <motion.button
-        ref={ref}
-        onClick={() => {
-          playClick();
-          focusWindow(id);
-        }}
-        style={{ width: size, height: size }}
-        whileTap={{ scale: 0.88 }}
-        className="cursor-default overflow-hidden rounded-md border border-white/20 bg-zinc-900 shadow-lg"
-        aria-label={`Restore ${title}`}
-      >
-        {/* Fake window preview */}
-        <div className="flex h-full w-full flex-col">
-          <div className="flex h-[18%] min-h-1.5 items-center gap-0.5 bg-zinc-700/70 px-1">
-            <span className="h-[3px] w-[3px] rounded-full bg-[#FF5F57]" />
-            <span className="h-[3px] w-[3px] rounded-full bg-[#FEBC2E]" />
-            <span className="h-[3px] w-[3px] rounded-full bg-[#28C840]" />
-          </div>
-          <div className="flex flex-1 flex-col gap-[2px] p-1">
-            <div className="h-[2px] w-4/5 rounded bg-zinc-600/70" />
-            <div className="h-[2px] w-3/5 rounded bg-zinc-600/50" />
-            <div className="h-[2px] w-2/3 rounded bg-zinc-600/40" />
-          </div>
-        </div>
-      </motion.button>
-    </div>
-  );
-};
+/** Fake window preview shown for a minimized window. */
+const MinimizedPreview = () => (
+  <span className="flex h-[78%] w-[92%] flex-col overflow-hidden rounded-md border border-white/20 bg-zinc-900 shadow-lg">
+    <span className="flex h-[18%] min-h-1.5 items-center gap-0.5 bg-zinc-700/70 px-1">
+      <span className="h-[3px] w-[3px] rounded-full bg-[#FF5F57]" />
+      <span className="h-[3px] w-[3px] rounded-full bg-[#FEBC2E]" />
+      <span className="h-[3px] w-[3px] rounded-full bg-[#28C840]" />
+    </span>
+    <span className="flex flex-1 flex-col gap-[2px] p-1">
+      <span className="h-[2px] w-4/5 rounded bg-zinc-600/70" />
+      <span className="h-[2px] w-3/5 rounded bg-zinc-600/50" />
+      <span className="h-[2px] w-2/3 rounded bg-zinc-600/40" />
+    </span>
+  </span>
+);
 
 export const Dock = () => {
   const mouseX = useMotionValue(Infinity);
   const isMobile = useIsMobile();
+  const reducedMotion = useReducedMotion();
   const pathname = usePathname();
   const goSection = useSectionNavigation();
   const isHome = pathname === "/";
@@ -249,7 +242,11 @@ export const Dock = () => {
   const toggleSpotlight = useSystemStore((s) => s.toggleSpotlight);
 
   // Compact static icons on touch, magnifying icons on desktop
-  const iconSize: [number, number] = isMobile ? [36, 36] : [48, 82];
+  const iconSize: [number, number] = isMobile
+    ? [36, 36]
+    : reducedMotion
+      ? [50, 50]
+      : [50, 86];
 
   const minimizedWindows = Object.values(windows).filter(
     (w) => w.isOpen && w.isMinimized
@@ -345,6 +342,20 @@ export const Dock = () => {
   const isRunning = (app: DockApp) =>
     app.alwaysRunning || !!windows[app.id]?.isOpen;
 
+  const renderApp = (app: DockApp) => (
+    <DockCell
+      key={app.id}
+      label={app.name}
+      mouseX={mouseX}
+      iconSize={iconSize}
+      isRunning={isRunning(app)}
+      bounces={app.action.kind === "window" && !windows[app.action.id]?.isOpen}
+      onActivate={() => handleActivate(app)}
+    >
+      <app.icon className="w-full" />
+    </DockCell>
+  );
+
   return (
     <>
       {/* Bottom-edge hot zone: hovering here reveals the dock, independent of
@@ -382,49 +393,30 @@ export const Dock = () => {
             mouseX.set(Infinity);
           }}
           onMouseMove={(e) => mouseX.set(e.clientX)}
-          className={cn(styles.dock, "flex max-w-[calc(100vw-12px)] items-end gap-[3px] overflow-x-auto rounded-[18px] px-1.5 pt-1.5 pb-2 md:gap-1 md:overflow-visible md:rounded-[21px]")}
+          data-over-wallpaper={pinned}
+          className={cn(styles.dock, "flex max-w-[calc(100vw-12px)] items-end gap-[3px] overflow-x-auto rounded-[18px] px-1.5 pt-1.5 pb-2 md:gap-0.5 md:overflow-visible md:rounded-[22px] md:px-2 md:pt-1.5 md:pb-2.5")}
         >
-          {APPS.map((app) => (
-            <DockIcon
-              key={app.id}
-              app={app}
+          {APPS.map(renderApp)}
+
+          {/* Like macOS: folders, minimized windows and Trash sit past the divider */}
+          <div className={styles.dockDivider} />
+          {renderApp(WORK_FOLDER)}
+          {minimizedWindows.map((w) => (
+            <DockCell
+              key={w.id}
+              label={w.title}
+              ariaLabel={`Restore ${w.title}`}
               mouseX={mouseX}
-              isRunning={isRunning(app)}
               iconSize={iconSize}
-              onActivate={handleActivate}
-            />
+              onActivate={() => {
+                playClick();
+                focusWindow(w.id);
+              }}
+            >
+              <MinimizedPreview />
+            </DockCell>
           ))}
-
-          {/* Minimized windows (like macOS) */}
-          {minimizedWindows.length > 0 && (
-            <>
-              <div className="mx-1 h-8 w-px shrink-0 self-center bg-white/20 md:h-11" />
-              {minimizedWindows.map((w) => (
-                <MinimizedThumb
-                  key={w.id}
-                  id={w.id}
-                  title={w.title}
-                  mouseX={mouseX}
-                  iconSize={iconSize}
-                />
-              ))}
-            </>
-          )}
-
-          {/* Separator + Trash */}
-          <div className="mx-1 h-8 w-px shrink-0 self-center bg-white/20 md:h-11" />
-          <DockIcon
-            app={{
-              id: "trash",
-              name: "Trash",
-              icon: TrashIcon,
-              action: { kind: "trash" },
-            }}
-            mouseX={mouseX}
-            isRunning={false}
-            iconSize={iconSize}
-            onActivate={handleActivate}
-          />
+          {renderApp(TRASH)}
         </div>
       </motion.div>
     </>

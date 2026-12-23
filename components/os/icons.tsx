@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { BriefcaseBusiness, CodeXml, Mail, Settings, SquareTerminal, UserRound } from "lucide-react";
+import Image from "next/image";
+import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import styles from "./DockIcons.module.css";
 
@@ -7,74 +7,54 @@ interface IconProps {
   className?: string;
 }
 
-const IconTile = ({
-  className,
-  appearance,
-  children,
-}: IconProps & {
-  appearance: string;
-  children: ReactNode;
-}) => (
-  <span className={cn(styles.frame, className)} aria-hidden>
-    <span className={cn(styles.tile, appearance)}>{children}</span>
-  </span>
-);
+const dockIcon = (src: string) => {
+  const DockImage = ({ className }: IconProps) => (
+    <Image
+      src={src}
+      alt=""
+      width={64}
+      height={64}
+      unoptimized
+      draggable={false}
+      loading="eager"
+      className={cn("aspect-square h-auto", className)}
+    />
+  );
+  return DockImage;
+};
 
-export const FinderIcon = ({ className }: IconProps) => (
-  <IconTile className={className} appearance={styles.finder}>
-    <svg viewBox="0 0 48 48" className={styles.finderFace} fill="none">
-      <path d="M15 14v5m20-5v5M10 29c5 5 10 7 15 7 6 0 11-3 14-7" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
-      <path d="M24 16l-3.5 9.5h5c0 2.3.5 4.5 1 6" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  </IconTile>
-);
+// MacTahoe icon theme by Vince Liuice (GPL-3.0): see public/icons/mactahoe/README.md
+export const FinderIcon = dockIcon("/icons/mactahoe/file-manager.svg");
+export const AboutIcon = dockIcon("/icons/mactahoe/addressbook.svg");
+export const CodeIcon = dockIcon("/icons/mactahoe/visual-studio-code.svg");
+export const MailIcon = dockIcon("/icons/mactahoe/internet-mail.svg");
+export const TerminalIcon = dockIcon("/icons/mactahoe/terminal.svg");
+export const SettingsIcon = dockIcon("/icons/mactahoe/preferences-system.svg");
+export const WorkFolderIcon = dockIcon("/icons/mactahoe/folder.svg");
+export const TrashIcon = dockIcon("/icons/mactahoe/user-trash.svg");
+export const LaunchpadIcon = dockIcon("/icons/launchpad.svg");
 
-export const LaunchpadIcon = ({ className }: IconProps) => (
-  <IconTile className={className} appearance={styles.launchpad}>
-    <span className={styles.launchpadGrid}>
-      {Array.from({ length: 9 }, (_, index) => <span key={index} />)}
+const CalendarTile = dockIcon("/icons/mactahoe/calendar.svg");
+
+const subscribeToDay = (onChange: () => void) => {
+  const timer = setInterval(onChange, 60_000);
+  return () => clearInterval(timer);
+};
+const getToday = () => new Date().toDateString();
+const getServerToday = () => "";
+
+/** Calendar page showing today's date, like the macOS Calendar icon. */
+export const ExperienceIcon = ({ className }: IconProps) => {
+  // "Wed Dec 23 2026"; empty while server-rendering, where the visitor's day is unknown.
+  const [weekday, , day] = useSyncExternalStore(subscribeToDay, getToday, getServerToday).split(" ");
+
+  return (
+    <span className={cn("relative block", className)} aria-hidden>
+      <CalendarTile className="w-full" />
+      <svg viewBox="0 0 64 64" className={styles.calendarDate}>
+        <text x="32" y="21.5" className={styles.weekday}>{weekday}</text>
+        <text x="32" y="50" className={styles.day}>{day && Number(day)}</text>
+      </svg>
     </span>
-  </IconTile>
-);
-
-export const AboutIcon = ({ className }: IconProps) => (
-  <IconTile className={className} appearance={styles.about}>
-    <span className={styles.profileBadge}><UserRound strokeWidth={2.4} /></span>
-  </IconTile>
-);
-
-export const ExperienceIcon = ({ className }: IconProps) => (
-  <IconTile className={className} appearance={styles.experience}>
-    <BriefcaseBusiness className={styles.glyph} strokeWidth={2.1} />
-  </IconTile>
-);
-
-export const CodeIcon = ({ className }: IconProps) => (
-  <IconTile className={className} appearance={styles.code}>
-    <CodeXml className={styles.glyph} strokeWidth={2.35} />
-  </IconTile>
-);
-
-export const MailIcon = ({ className }: IconProps) => (
-  <IconTile className={className} appearance={styles.mail}>
-    <Mail className={cn(styles.glyph, styles.envelope)} strokeWidth={1.95} />
-  </IconTile>
-);
-
-export const TerminalIcon = ({ className }: IconProps) => (
-  <IconTile className={className} appearance={styles.terminal}>
-    <SquareTerminal className={styles.glyph} strokeWidth={1.8} />
-  </IconTile>
-);
-
-export const SettingsIcon = ({ className }: IconProps) => (
-  <IconTile className={className} appearance={styles.settings}>
-    <span className={styles.gearRing}><Settings strokeWidth={1.85} /></span>
-  </IconTile>
-);
-
-export const TrashIcon = ({ className }: IconProps) => (
-  <span className={cn(styles.frame, className)} aria-hidden>
-    <span className={styles.trash} />
-  </span>
-);
+  );
+};

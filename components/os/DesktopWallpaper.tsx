@@ -13,9 +13,11 @@ import {
   getWallpaper,
 } from "@/constant/wallpapers";
 import {
+  extractDockTone,
   extractDominantAccent,
   extractDominantPalette,
   type AccentPair,
+  type BackdropTone,
 } from "@/lib/dominantColor";
 
 interface CachedAccent {
@@ -26,6 +28,15 @@ interface CachedAccent {
 
 // Per-wallpaper-id memo so re-selecting a wallpaper doesn't re-sample pixels.
 const accentCache = new Map<string, CachedAccent>();
+
+const dockToneCache = new Map<string, BackdropTone>();
+
+/** Lets the dock glass take on the colors of the wallpaper beneath it. */
+const applyDockTone = ({ tint, tone }: BackdropTone) => {
+  const root = document.documentElement;
+  root.style.setProperty("--dock-tint", tint);
+  root.dataset.dockTone = tone;
+};
 
 const applyAccent = (pair: AccentPair, palette?: string[]) => {
   const root = document.documentElement;
@@ -50,18 +61,29 @@ export const DesktopWallpaper = () => {
   // Keep the outgoing server-rendered poster still while saved preferences load.
   const playVideo = useAnimatedGraphics("video");
 
-  // Apply the cached palette or Aurora's colors until the media is decoded.
+  // Apply the cached palette or the default colors until the media is decoded.
   useEffect(() => {
     const cached = accentCache.get(wallpaper.id);
     applyAccent(
       cached?.pair ?? { accent: DEFAULT_ACCENT, osAccent: DEFAULT_OS_ACCENT },
       cached?.palette ?? DEFAULT_PALETTE
     );
+    // Until the media decodes, the dock keeps the outgoing tint and then fades.
+    const dockTone = dockToneCache.get(wallpaper.id);
+    if (dockTone) applyDockTone(dockTone);
   }, [wallpaper]);
 
   const handleMediaReady = (el: HTMLImageElement | HTMLVideoElement) => {
     // During the exit animation the previous media can still finish loading.
     if (getWallpaper(useWallpaperStore.getState().currentId) !== wallpaper) return;
+    const dockTone = extractDockTone(el, {
+      width: window.innerWidth,
+      height: window.innerHeight,
+    });
+    if (dockTone) {
+      dockToneCache.set(wallpaper.id, dockTone);
+      applyDockTone(dockTone);
+    }
     if (accentCache.has(wallpaper.id)) return;
     const sampled = sampleMedia(el);
     if (sampled) {

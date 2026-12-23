@@ -69,6 +69,13 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Registered so the dock can fade between wallpaper tints. */
+@property --dock-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(70 80 100);
+}
+
 :root {
   --background: hsl(240 15% 2.5%);
   --foreground: hsl(220 8% 95%);

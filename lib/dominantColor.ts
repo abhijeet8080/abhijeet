@@ -226,3 +226,57 @@ export function paletteFromAccent(accent: string): string[] {
     hslToHex((h - 20 + 360) % 360, clamp(s * 0.4, 0.15, 0.5), 0.82),
   ];
 }
+
+export interface BackdropTone {
+  /** Average color of the pixels, as "rgb(r g b)". */
+  tint: string;
+  /** Whether those pixels are bright enough to need dark foreground marks. */
+  tone: "light" | "dark";
+}
+
+/** Averages RGBA pixels and classifies them by perceived brightness. */
+export function averageTone(data: ArrayLike<number>): BackdropTone {
+  const sum = [0, 0, 0];
+  const count = Math.max(1, data.length / 4);
+  for (let i = 0; i < data.length; i += 4) {
+    for (let c = 0; c < 3; c++) sum[c] += data[i + c];
+  }
+  const [r, g, b] = sum.map((v) => Math.round(v / count));
+  const brightness = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return { tint: `rgb(${r} ${g} ${b})`, tone: brightness > 0.62 ? "light" : "dark" };
+}
+
+/**
+ * Tone of the wallpaper directly behind the dock: the bottom-center of the
+ * media, after the same centered crop that `object-fit: cover` applies.
+ */
+export function extractDockTone(
+  source: HTMLImageElement | HTMLVideoElement,
+  viewport: { width: number; height: number }
+): BackdropTone | null {
+  const isVideo = source instanceof HTMLVideoElement;
+  const width = isVideo ? source.videoWidth : source.naturalWidth;
+  const height = isVideo ? source.videoHeight : source.naturalHeight;
+  if (!width || !height || !viewport.width || !viewport.height) return null;
+
+  const scale = Math.max(viewport.width / width, viewport.height / height);
+  const dockWidth = Math.min(viewport.width, 640) / scale;
+  const dockHeight = Math.min(viewport.height, 90) / scale;
+  const bottom = (height + viewport.height / scale) / 2;
+
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 32;
+    canvas.height = 8;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(
+      source,
+      (width - dockWidth) / 2, bottom - dockHeight, dockWidth, dockHeight,
+      0, 0, 32, 8
+    );
+    return averageTone(ctx.getImageData(0, 0, 32, 8).data);
+  } catch {
+    return null;
+  }
+}
