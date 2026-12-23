@@ -50,7 +50,8 @@
 }
 
 .menuButton:focus-visible,
-.popover :is(button, input):focus-visible,
+.popover button:focus-visible,
+.controlPane :is(button, input):focus-visible,
 .dock button:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--os-accent) 55%, white);
   outline-offset: -2px;
@@ -60,11 +61,6 @@
   --popover-bg: rgb(19 21 33 / 82%);
   --popover-edge: rgb(227 231 255 / 24%);
   --popover-hover: #262d44;
-  --panel-top: rgb(31 34 49 / 82%);
-  --panel-bottom: rgb(15 16 29 / 90%);
-  --tile-edge: rgb(228 232 255 / 11%);
-  --tile-top: rgb(233 237 255 / 10%);
-  --tile-bottom: rgb(227 233 255 / 5%);
   border: 1px solid var(--popover-edge);
   background: var(--popover-bg);
   backdrop-filter: blur(30px) saturate(135%);
@@ -79,11 +75,6 @@
   --popover-bg: rgb(250 251 253 / 84%);
   --popover-edge: rgb(0 0 0 / 14%);
   --popover-hover: #3a5578;
-  --panel-top: rgb(247 249 252 / 84%);
-  --panel-bottom: rgb(232 236 242 / 88%);
-  --tile-edge: rgb(0 0 0 / 7%);
-  --tile-top: rgb(255 255 255 / 86%);
-  --tile-bottom: rgb(255 255 255 / 62%);
 }
 
 .menuItem:hover:not(:disabled),
@@ -92,10 +83,19 @@
   color: white;
 }
 
-.controlPanel {
-  background:
-    radial-gradient(ellipse at 90% 0%, color-mix(in srgb, var(--os-accent) 28%, transparent), transparent 53%),
-    linear-gradient(155deg, var(--panel-top), var(--panel-bottom));
+.slabPane.controlPane {
+  --tile-edge: rgb(228 232 255 / 11%);
+  --tile-top: rgb(233 237 255 / 12%);
+  --tile-bottom: rgb(227 233 255 / 7%);
+  overflow-y: auto;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: normal;
+}
+
+:global([data-appearance="light"]) .slabPane.controlPane {
+  --tile-edge: rgb(0 0 0 / 7%);
+  --tile-top: rgb(255 255 255 / 80%);
+  --tile-bottom: rgb(255 255 255 / 56%);
 }
 
 .controlTile {
@@ -129,7 +129,7 @@ button.controlTile:hover {
 }
 
 :global([data-appearance="light"]) [aria-pressed="true"] .toggleIcon {
-  background: color-mix(in srgb, var(--os-accent) 80%, #20304a);
+  background: color-mix(in srgb, var(--os-accent) 50%, #16324a);
   color: white;
 }
 
@@ -148,6 +148,7 @@ button.controlTile:hover {
   border-radius: 28px;
   padding: var(--slab-rim);
   background: var(--os-panel);
+  color: var(--os-ink);
   backdrop-filter: blur(40px) saturate(180%);
   box-shadow: 0 0 0 0.5px var(--slab-edge);
 }

@@ -1,12 +1,13 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { Music, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { useMusicStore } from "@/store/musicStore";
 import { PLAYLIST, type Track } from "@/constant/music";
 import { playClick } from "@/lib/sounds";
 import { OS_MENU_TRANSITION } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { GlassPanel } from "./GlassPanel";
 
 /** Animated bars shown while audio is playing (macOS Now Playing style) */
 export const Equalizer = ({
@@ -130,13 +131,15 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
             onClick={onClose}
             aria-hidden
           />
-          <motion.div
+          <GlassPanel
+            size="card"
             data-os-chrome
             initial={{ opacity: 0, scale: 0.95, y: -6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -6 }}
             transition={OS_MENU_TRANSITION}
-            className="fixed right-2 top-8 z-[10500] w-[min(340px,calc(100vw-16px))] rounded-[18px] border border-os-ink/10 bg-os-panel text-os-ink p-3.5 shadow-2xl backdrop-blur-2xl select-none sm:right-14"
+            wrapperClassName="fixed right-2 top-[34px] z-[10500] w-[min(348px,calc(100vw-16px))] origin-top-right select-none sm:right-14"
+            paneClassName="p-3"
           >
             {/* Track row */}
             <div className="flex items-center gap-3">
@@ -145,7 +148,7 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
                 <div className="truncate text-[13px] font-semibold text-os-ink/90">
                   {track.title}
                 </div>
-                <div className="truncate text-[11px] text-os-ink/60">
+                <div className="truncate text-[11px] text-os-ink/70">
                   {track.artist}
                 </div>
               </div>
@@ -206,7 +209,7 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
                   style={{ width: `${pct}%` }}
                 />
               </div>
-              <div className="mt-1.5 flex items-center justify-between text-[11px] tabular-nums text-os-ink/55">
+              <div className="mt-1.5 flex items-center justify-between text-[11px] tabular-nums text-os-ink/70">
                 <span>{formatTime(currentTime)}</span>
                 <span>-{formatTime(remaining)}</span>
               </div>
@@ -214,7 +217,7 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
 
             {/* Up next */}
             <div className="mt-2 border-t border-os-ink/10 pt-2.5">
-              <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-os-ink/60">
+              <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-os-ink/70">
                 Up Next
               </div>
               <div className="flex flex-col gap-0.5">
@@ -223,7 +226,7 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
                 ))}
               </div>
             </div>
-          </motion.div>
+          </GlassPanel>
         </>
       )}
     </AnimatePresence>

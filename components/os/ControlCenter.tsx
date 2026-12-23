@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import {
   Bluetooth,
   Moon,
@@ -19,6 +19,7 @@ import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
 import { Icon } from "@/components/liquid-glass/controls/Icon";
 import { useAppearance } from "@/hooks/useAppearance";
 import { useAccentStore } from "@/store/accentStore";
+import { GlassPanel } from "./GlassPanel";
 import { TrackCover } from "./NowPlaying";
 import { playClick } from "@/lib/sounds";
 import { OS_MENU_TRANSITION } from "@/lib/motion";
@@ -53,7 +54,7 @@ const ToggleCard = ({
       playClick();
       onToggle();
     }}
-    className={cn(styles.controlTile, "flex min-h-[60px] min-w-0 cursor-default items-center gap-2.5 rounded-[17px] px-2.5 py-2 text-left transition-colors")}
+    className={cn(styles.controlTile, "flex min-h-[60px] min-w-0 cursor-default items-center gap-2.5 rounded-[13px] px-2.5 py-2 text-left transition-colors")}
   >
     <span className={cn(styles.toggleIcon, "grid size-[34px] shrink-0 place-items-center rounded-full transition-colors")} aria-hidden>
       <Icon className="h-3.5 w-3.5" />
@@ -62,7 +63,7 @@ const ToggleCard = ({
       <span className="block truncate text-[13px] leading-snug font-semibold">
         {label}
       </span>
-      <span className="block truncate text-[11px] leading-snug text-os-ink/67">
+      <span className="block truncate text-[11px] leading-snug text-os-ink/70">
         {sublabel}
       </span>
     </span>
@@ -90,8 +91,8 @@ const SliderRow = ({
   const changePercent = (next: number) => onChange(next / 100);
 
   return (
-    <div className={cn(styles.controlTile, "relative rounded-[17px] px-3 py-2.5")}>
-      <span className="absolute top-3 right-3 text-[11px] text-os-ink/65" aria-hidden>
+    <div className={cn(styles.controlTile, "relative rounded-[13px] px-3 py-2.5")}>
+      <span className="absolute top-3 right-3 text-[11px] text-os-ink/70" aria-hidden>
         {percent}%
       </span>
       {glassReady ? (
@@ -139,11 +140,11 @@ const NowPlayingCard = () => {
   const track = PLAYLIST[trackIndex];
 
   return (
-    <div className={cn(styles.controlTile, "flex min-h-[67px] items-center gap-2.5 rounded-[17px] p-2.5")}>
+    <div className={cn(styles.controlTile, "flex min-h-[67px] items-center gap-2.5 rounded-[13px] p-2.5")}>
       <TrackCover track={track} className="size-10 rounded-[10px]" />
       <div className="min-w-0 flex-1">
         <div className="truncate text-[13px] font-semibold">{track.title}</div>
-        <div className="truncate text-[11px] text-os-ink/65">{track.artist}</div>
+        <div className="truncate text-[11px] text-os-ink/70">{track.artist}</div>
       </div>
       <button
         type="button"
@@ -226,7 +227,8 @@ export const ControlCenter = ({ open, onClose }: ControlCenterProps) => {
             onClick={onClose}
             aria-hidden
           />
-          <motion.div
+          <GlassPanel
+            size="large"
             ref={panelRef}
             id="control-center"
             tabIndex={-1}
@@ -237,7 +239,8 @@ export const ControlCenter = ({ open, onClose }: ControlCenterProps) => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -6 }}
             transition={OS_MENU_TRANSITION}
-            className={cn(styles.popover, styles.controlPanel, "fixed top-[34px] right-2 z-[10500] flex max-h-[calc(100dvh-44px)] w-[min(334px,calc(100vw-16px))] origin-top-right flex-col gap-2 overflow-y-auto overscroll-contain rounded-[21px] p-2.5 outline-none select-none md:right-3")}
+            wrapperClassName="fixed top-[34px] right-2 z-[10500] w-[min(348px,calc(100vw-16px))] origin-top-right outline-none select-none md:right-3"
+            paneClassName={cn(styles.controlPane, "flex max-h-[calc(100dvh-64px)] flex-col gap-2 overscroll-contain p-2")}
             data-lenis-prevent
           >
             <NowPlayingCard />
@@ -297,7 +300,7 @@ export const ControlCenter = ({ open, onClose }: ControlCenterProps) => {
                 glassReady={glassReady}
               />
             </div>
-          </motion.div>
+          </GlassPanel>
         </>
       )}
     </AnimatePresence>
