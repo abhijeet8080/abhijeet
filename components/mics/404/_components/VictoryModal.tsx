@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { X } from "lucide-react";
 import {
   FaTrophy,
   FaStar,
@@ -12,26 +12,34 @@ import {
   FaHouse,
   FaUser,
 } from "react-icons/fa6";
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogTitle,
+  GlassDialogTrigger,
+} from "@/components/liquid-glass/glass-dialog";
 import { formatTime, downloadSVGTrophy, downloadPNGFromSVG } from "../utils";
 
 interface VictoryModalProps {
-  isOpen: boolean;
   moves: number;
   timeSeconds: number;
   onPlayAgain: () => void;
 }
 
-export const VictoryModal: React.FC<VictoryModalProps> = ({
-  isOpen,
+const trophyOptics = { tintColor: "#171b25" };
+
+export const VictoryModal = ({
   moves,
   timeSeconds,
   onPlayAgain,
-}) => {
+}: VictoryModalProps) => {
   const router = useRouter();
+  const playerNameId = useId();
+  const trophyTriggerRef = useRef<HTMLButtonElement>(null);
   const [playerName, setPlayerName] = useState<string>("");
   const [isDownloading, setIsDownloading] = useState<"svg" | "png" | null>(null);
-
-  if (!isOpen) return null;
 
   const handleDownloadSVG = () => {
     setIsDownloading("svg");
@@ -47,28 +55,48 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
   };
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.9, y: 10 }}
-          transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="relative bg-card border border-border rounded-3xl max-w-md w-full p-6 sm:p-8 text-center overflow-hidden"
+    <GlassDialog defaultOpen>
+      <GlassDialogTrigger asChild>
+        <button
+          ref={trophyTriggerRef}
+          type="button"
+          className="inline-flex items-center gap-2 rounded-lg border border-accent/40 bg-accent/15 px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent transition-colors hover:bg-accent/25"
+        >
+          View trophy
+          <FaTrophy className="size-3.5" aria-hidden />
+        </button>
+      </GlassDialogTrigger>
+      <GlassDialogContent
+        dim={0.65}
+        tint={0.84}
+        optics={trophyOptics}
+        finalFocus={() => trophyTriggerRef.current}
+        className="text-center"
+        style={{ backgroundColor: "rgb(23 27 37 / 84%)", color: "white", borderColor: "rgb(255 255 255 / 20%)" }}
+      >
+        <GlassDialogClose
+          aria-label="Close trophy"
+          className="absolute top-3 right-3 z-10 size-9! p-0!"
+        >
+          <X aria-hidden />
+        </GlassDialogClose>
+        <div
+          data-lenis-prevent
+          className="min-h-0 overflow-y-auto overscroll-contain px-1 pt-1 pb-2"
         >
           {/* Victory Trophy Icon Art */}
           <div className="relative mx-auto size-24 sm:size-28 rounded-full bg-accent/10 border border-accent/40 flex items-center justify-center mb-4">
-            <FaTrophy className="size-12 sm:size-14 text-accent animate-bounce" />
-            <FaStar className="absolute top-2 right-2 size-5 text-accent/80 animate-pulse" />
+            <FaTrophy className="size-12 text-accent motion-safe:animate-bounce sm:size-14" aria-hidden />
+            <FaStar className="absolute top-2 right-2 size-5 text-accent/80 motion-safe:animate-pulse" aria-hidden />
           </div>
 
           {/* Title & Description */}
-          <h2 className="font-heading text-2xl font-bold text-primary tracking-tight sm:text-3xl">
+          <GlassDialogTitle className="font-heading text-2xl! font-bold text-primary tracking-tight sm:text-3xl!">
             Victory unlocked
-          </h2>
-          <p className="text-sm text-muted-foreground mt-1.5 mb-5">
+          </GlassDialogTitle>
+          <GlassDialogDescription className="mt-1.5! mb-5 text-sm! opacity-100! text-muted-foreground">
             You matched all 20 tiles in the 404 grid. Customize and download your trophy below.
-          </p>
+          </GlassDialogDescription>
 
           {/* Stats Summary Box */}
           <div className="grid grid-cols-2 gap-3 bg-background/70 border border-border rounded-2xl p-3.5 mb-5">
@@ -84,12 +112,13 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
 
           {/* Player Name Input Field */}
           <div className="mb-5 text-left">
-            <label className="block font-mono text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 ml-1">
+            <label htmlFor={playerNameId} className="block font-mono text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 ml-1">
               Player name (optional)
             </label>
             <div className="relative flex items-center">
               <FaUser className="absolute left-3.5 size-3.5 text-muted-foreground pointer-events-none" />
               <input
+                id={playerNameId}
                 type="text"
                 value={playerName}
                 onChange={(e) => setPlayerName(e.target.value)}
@@ -138,8 +167,8 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
               <span>Go home</span>
             </button>
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+        </div>
+      </GlassDialogContent>
+    </GlassDialog>
   );
 };

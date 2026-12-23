@@ -17,6 +17,7 @@ import {
   Video,
 } from "lucide-react";
 import { FolderIcon } from "@/components/os/FolderIcon";
+import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
 import styles from "@/components/os/WindowSurface.module.css";
 import { selected_works, works } from "@/constant/projects";
 import { cn } from "@/lib/utils";
@@ -38,8 +39,8 @@ const locations = [
 ] as const;
 
 const views = [
-  { id: "icons", name: "Icon view", icon: Grid2X2 },
-  { id: "list", name: "List view", icon: List },
+  { value: "icons", label: <Grid2X2 aria-hidden />, "aria-label": "Icon view" },
+  { value: "list", label: <List aria-hidden />, "aria-label": "List view" },
 ] as const;
 
 const ProjectFolder = ({ slug, className }: { slug: string; className: string }) => {
@@ -51,7 +52,7 @@ const ProjectFolder = ({ slug, className }: { slug: string; className: string })
 export const ProjectsWindow = ({ id }: { id: string }) => {
   const closeWindow = useWindowStore((state) => state.closeWindow);
   const [location, setLocation] = useState<(typeof locations)[number]["id"]>("all");
-  const [view, setView] = useState<(typeof views)[number]["id"]>("icons");
+  const [view, setView] = useState<(typeof views)[number]["value"]>("icons");
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const previousFolder = useRef<HTMLButtonElement | null>(null);
@@ -115,20 +116,15 @@ export const ProjectsWindow = ({ id }: { id: string }) => {
           ) : (
             <>
               <h2 className="truncate text-sm font-semibold">{title}</h2>
-              <div role="group" aria-label="Folder views" className={cn(styles.viewOptions, "flex gap-0.5 p-0.5")}>
-                {views.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-label={item.name}
-                    aria-pressed={view === item.id}
-                    onClick={() => setView(item.id)}
-                    className="grid h-7 w-8 place-items-center rounded-md text-(--window-muted) hover:bg-white/8"
-                  >
-                    <item.icon className="size-3.5" aria-hidden />
-                  </button>
-                ))}
-              </div>
+              <GlassTabs
+                aria-label="Folder views"
+                options={views}
+                value={view}
+                onValueChange={setView}
+                size="sm"
+                className={styles.viewOptions}
+                highlightClassName="bg-[#3e4655]"
+              />
             </>
           )}
         </div>

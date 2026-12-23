@@ -1,47 +1,38 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { motion } from "motion/react";
 
-const pill =
-  "h-11 sm:h-12 rounded-full px-6 sm:px-7 text-sm sm:text-base font-medium tracking-wide cursor-pointer transition-colors focus-visible:ring-3 focus-visible:ring-white/50";
+const pill = "min-h-11 sm:min-h-12 sm:px-7 sm:text-base tracking-wide";
 
 export const ActionBtn = () => {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 pt-2">
-      <motion.div
-        whileHover={{ scale: 1.03 }}
-        whileTap={{ scale: 0.97 }}
-        transition={{ type: "spring", stiffness: 400, damping: 25 }}
+      <GlassButton
+        asChild
+        material="tinted"
+        pull={false}
+        className={`${pill} border border-white/25 bg-[#172c46]/85 text-white backdrop-blur-md hover:bg-[#203b5b]/90`}
       >
-        <Button
-          nativeButton={false}
-          render={<Link href="#contact" />}
-          className={`${pill} bg-white text-neutral-950 shadow-lg shadow-black/25 hover:bg-white/90`}
-        >
-          Contact Me
-        </Button>
-      </motion.div>
-
-      <motion.div
-        whileHover={{ scale: 1.03 }}
-        whileTap={{ scale: 0.97 }}
-        transition={{ type: "spring", stiffness: 400, damping: 25 }}
+        <Link href="#contact">Contact Me</Link>
+      </GlassButton>
+      <GlassButton
+        asChild
+        pull={false}
+        tint={0.72}
+        icon={<ArrowUpRight aria-hidden />}
+        className={`${pill} [--glass-tint:#161d29]`}
+        style={{
+          backgroundColor: "rgb(22 29 41 / 72%)",
+          color: "white",
+          borderColor: "rgb(255 255 255 / 22%)",
+        }}
       >
-        <Button
-          nativeButton={false}
-          variant="ghost"
-          render={
-            <Link href="/resume" target="_blank" rel="noopener noreferrer" />
-          }
-          className={`${pill} gap-1.5 border border-white/30 bg-black/35 text-white shadow-lg shadow-black/20 backdrop-blur-md hover:bg-black/50 hover:text-white dark:hover:bg-black/50`}
-        >
+        <Link href="/resume" target="_blank" rel="noopener noreferrer">
           View Resume
-          <ArrowUpRight className="size-4" />
-        </Button>
-      </motion.div>
+        </Link>
+      </GlassButton>
     </div>
   );
 };

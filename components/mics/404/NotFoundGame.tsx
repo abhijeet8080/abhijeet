@@ -152,7 +152,7 @@ export const NotFoundGame: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="mt-6"
+          className="mt-6 flex flex-wrap items-center justify-center gap-3"
         >
           <button
             onClick={() => router.push("/")}
@@ -161,16 +161,15 @@ export const NotFoundGame: React.FC = () => {
             <span>Home page</span>
             <FaHouse className="size-3.5" />
           </button>
+          {isCompleted && (
+            <VictoryModal
+              moves={moves}
+              timeSeconds={timeSeconds}
+              onPlayAgain={initializeGame}
+            />
+          )}
         </motion.div>
       </main>
-
-      {/* VICTORY MODAL & TROPHY DOWNLOAD DIALOG */}
-      <VictoryModal
-        isOpen={isCompleted}
-        moves={moves}
-        timeSeconds={timeSeconds}
-        onPlayAgain={initializeGame}
-      />
     </div>
   );
 };

@@ -3,8 +3,10 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Terminal, Image as ImageIcon, Sparkles } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
+import { GlassCard } from "@/components/liquid-glass/glass-card";
 import { useCodingStats } from "@/hooks/useCodingStats";
 import { useSystemStore } from "@/store/systemStore";
+import styles from "./DesktopChrome.module.css";
 
 interface NotificationCenterProps {
   open: boolean;
@@ -27,7 +29,7 @@ const CalendarWidget = () => {
   ];
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xl">
+    <GlassCard tint={0.78} blur={10} className={`${styles.calendarWidget} rounded-2xl p-3.5`}>
       <div className="mb-2 flex items-baseline justify-between">
         <span className="text-[13px] font-semibold text-os-accent">
           {now.toLocaleDateString("en-US", { month: "long" })}
@@ -36,7 +38,7 @@ const CalendarWidget = () => {
       </div>
       <div className="grid grid-cols-7 gap-y-1 text-center">
         {WEEKDAYS.map((d, i) => (
-          <span key={i} className="text-[10px] font-semibold text-white/40">
+          <span key={i} className="text-[10px] font-semibold text-white/60">
             {d}
           </span>
         ))}
@@ -53,7 +55,7 @@ const CalendarWidget = () => {
           </span>
         ))}
       </div>
-    </div>
+    </GlassCard>
   );
 };
 

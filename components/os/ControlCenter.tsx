@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Bluetooth,
@@ -8,14 +8,15 @@ import {
   Pause,
   Play,
   SkipForward,
-  Sun,
-  Volume2,
   Wifi,
   Radio,
 } from "lucide-react";
 import { useSystemStore } from "@/store/systemStore";
 import { useMusicStore } from "@/store/musicStore";
 import { PLAYLIST } from "@/constant/music";
+import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
+import { Icon } from "@/components/liquid-glass/controls/Icon";
+import { useAccentStore } from "@/store/accentStore";
 import { TrackCover } from "./NowPlaying";
 import { playClick } from "@/lib/sounds";
 import { OS_MENU_TRANSITION } from "@/lib/motion";
@@ -67,42 +68,62 @@ const ToggleCard = ({
 );
 
 const SliderRow = ({
-  icon: Icon,
+  icon,
   label,
   value,
-  min,
-  max,
+  min = 0,
   onChange,
+  glassReady,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
+  icon: "sun" | "volume";
   label: string;
   value: number;
-  min: number;
-  max: number;
+  min?: number;
   onChange: (v: number) => void;
+  glassReady: boolean;
 }) => {
-  const pct = ((value - min) / (max - min)) * 100;
+  const accent = useAccentStore((state) => state.osAccent);
+  const percent = Math.round(value * 100);
+  const changePercent = (next: number) => onChange(next / 100);
+
   return (
-    <div className={cn(styles.controlTile, "rounded-[17px] px-3 py-2.5")}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[13px] font-semibold">{label}</span>
-        <span className="text-[11px] text-white/65" aria-hidden>{Math.round(value * 100)}%</span>
-      </div>
-      <div className="mt-1.5 flex h-5 items-center gap-2.5">
-        <Icon className="size-4 shrink-0 text-white/75" />
-        <input
-          type="range"
-          min={min}
-          max={max}
-          step={0.01}
-          value={value}
-          onChange={(e) => onChange(parseFloat(e.target.value))}
-          className="os-slider w-full focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#222637]"
-          style={{ "--fill": `${pct}%` } as CSSProperties}
-          aria-label={label}
-          aria-valuetext={`${Math.round(value * 100)}%`}
-        />
-      </div>
+    <div className={cn(styles.controlTile, "relative rounded-[17px] px-3 py-2.5")}>
+      <span className="absolute top-3 right-3 text-[11px] text-white/65" aria-hidden>
+        {percent}%
+      </span>
+      {glassReady ? (
+        <div className={styles.glassSlider}>
+          <RangeSlider
+            label={label}
+            value={percent}
+            min={min}
+            onChange={changePercent}
+            showValue={false}
+            size="sm"
+            theme="dark"
+            color={accent}
+            startIcon={icon}
+          />
+        </div>
+      ) : (
+        <>
+          <span className="block text-[13px] font-semibold">{label}</span>
+          <div className="mt-2 flex h-6 items-center gap-2.5">
+            <Icon name={icon} className="size-4 shrink-0 text-white/75" />
+            <input
+              type="range"
+              min={min}
+              max={100}
+              value={percent}
+              onChange={(event) => changePercent(event.currentTarget.valueAsNumber)}
+              className="os-slider w-full focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-4 focus-visible:ring-offset-[#222637]"
+              style={{ "--fill": `${((percent - min) / (100 - min)) * 100}%` } as CSSProperties}
+              aria-label={label}
+              aria-valuetext={`${percent}%`}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 };
@@ -155,9 +176,26 @@ const NowPlayingCard = () => {
 
 export const ControlCenter = ({ open, onClose }: ControlCenterProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
+  const [glassReady, setGlassReady] = useState(false);
   useEffect(() => {
     if (open) panelRef.current?.focus({ preventScroll: true });
   }, [open]);
+  useEffect(() => {
+    if (!open || glassReady) return;
+    let active = true;
+    // The upstream slider draws its entire track on canvas. Keep the native
+    // range controls when the renderer cannot start.
+    import("@/components/liquid-glass/controls/glass/runtime")
+      .then(({ getGlassRuntime }) => getGlassRuntime())
+      .then(() => {
+        if (!active || panelRef.current?.querySelector("input:focus")) return;
+        setGlassReady(true);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [open, glassReady]);
   const {
     wifi,
     bluetooth,
@@ -231,20 +269,20 @@ export const ControlCenter = ({ open, onClose }: ControlCenterProps) => {
 
             <div className="flex flex-col gap-2">
               <SliderRow
-                icon={Sun}
+                icon="sun"
                 label="Display"
                 value={brightness}
-                min={0.4}
-                max={1}
+                min={40}
                 onChange={setBrightness}
+                glassReady={glassReady}
               />
               <SliderRow
-                icon={Volume2}
+                icon="volume"
                 label="Sound"
                 value={volume}
                 min={0}
-                max={1}
                 onChange={setVolume}
+                glassReady={glassReady}
               />
             </div>
           </motion.div>

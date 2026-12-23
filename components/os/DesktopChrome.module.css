@@ -68,6 +68,21 @@
   box-shadow: inset 0 1px rgb(255 255 255 / 5%);
 }
 
+.glassSlider label {
+  color: white;
+  font-weight: 600;
+}
+
+.glassSlider svg {
+  color: rgb(255 255 255 / 75%);
+}
+
+.calendarWidget {
+  --glass-tint: #20222c;
+  background-color: rgb(32 34 44 / var(--glass-card-tint-dark));
+  border-color: rgb(255 255 255 / 14%);
+}
+
 button.controlTile:hover {
   background-color: rgb(224 231 255 / 8%);
 }
