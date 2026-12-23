@@ -237,7 +237,7 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
             wrapperClassName="absolute inset-x-0 top-[16vh] mx-auto w-[min(600px,92vw)]"
           >
             <div className="flex h-14 items-center gap-3 border-b border-os-ink/10 px-4">
-              <Search className="h-5 w-5 shrink-0 text-os-ink/60" />
+              <Search className="h-5 w-5 shrink-0 text-os-ink/80" />
               <input
                 ref={inputRef}
                 value={query}
@@ -246,19 +246,19 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
                   setActiveIndex(0);
                 }}
                 placeholder="Spotlight Search"
-                className="w-full bg-transparent text-lg text-os-ink outline-none placeholder:text-os-ink/50"
+                className="w-full bg-transparent text-lg text-os-ink outline-none placeholder:text-os-ink/65"
               />
             </div>
 
             <div ref={listRef} className="max-h-[320px] overflow-y-auto p-2">
               {groups.length === 0 && (
-                <div className="px-4 py-6 text-center text-sm text-os-ink/60">
+                <div className="px-4 py-6 text-center text-sm text-os-ink/80">
                   No results for “{query}”
                 </div>
               )}
               {groups.map((group) => (
                 <div key={group.name}>
-                  <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-os-ink/60">
+                  <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-os-ink/80">
                     {group.name}
                   </div>
                   {group.items.map((item) => {
@@ -283,7 +283,7 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
                         <item.icon
                           className={cn(
                             "h-5 w-5 shrink-0",
-                            isActive ? "text-white" : "text-os-ink/60"
+                            isActive ? "text-white" : "text-os-ink/80"
                           )}
                         />
                         <span className="flex-1 truncate text-sm">
@@ -292,7 +292,7 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
                         <span
                           className={cn(
                             "text-xs",
-                            isActive ? "text-white/85" : "text-os-ink/60"
+                            isActive ? "text-white/85" : "text-os-ink/80"
                           )}
                         >
                           {item.group === "Applications"
@@ -308,7 +308,7 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
               ))}
             </div>
 
-            <div className="flex items-center gap-4 border-t border-os-ink/10 px-4 py-2 text-[11px] text-os-ink/60">
+            <div className="flex items-center gap-4 border-t border-os-ink/10 px-4 py-2 text-[11px] text-os-ink/80">
               <span>↑↓ Navigate</span>
               <span>↵ Open</span>
               <span>esc Close</span>

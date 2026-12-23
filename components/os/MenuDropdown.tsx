@@ -64,7 +64,7 @@ export const MenuDropdown = ({
                       "shrink-0 text-[12px]",
                       item.disabled
                         ? "text-os-ink/25"
-                        : "text-os-ink/70 group-hover:text-white/85 group-focus-visible:text-white/85"
+                        : "text-os-ink/80 group-hover:text-white/85 group-focus-visible:text-white/85"
                     )}
                   >
                     {item.shortcut}

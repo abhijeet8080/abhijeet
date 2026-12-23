@@ -83,7 +83,7 @@ const UpNextRow = ({ index }: { index: number }) => {
       <span
         className={cn(
           "flex-1 truncate text-[12px]",
-          isActive ? "font-semibold text-os-ink" : "text-os-ink/75"
+          isActive ? "font-semibold text-os-ink" : "text-os-ink/85"
         )}
       >
         {track.title}
@@ -148,7 +148,7 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
                 <div className="truncate text-[13px] font-semibold text-os-ink/90">
                   {track.title}
                 </div>
-                <div className="truncate text-[11px] text-os-ink/70">
+                <div className="truncate text-[11px] text-os-ink/80">
                   {track.artist}
                 </div>
               </div>
@@ -162,7 +162,7 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
                   playClick();
                   prev();
                 }}
-                className="text-os-ink/70 transition-colors hover:text-os-ink"
+                className="text-os-ink/80 transition-colors hover:text-os-ink"
                 aria-label="Previous track"
               >
                 <SkipBack className="h-5 w-5 fill-current" />
@@ -186,7 +186,7 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
                   playClick();
                   next();
                 }}
-                className="text-os-ink/70 transition-colors hover:text-os-ink"
+                className="text-os-ink/80 transition-colors hover:text-os-ink"
                 aria-label="Next track"
               >
                 <SkipForward className="h-5 w-5 fill-current" />
@@ -209,7 +209,7 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
                   style={{ width: `${pct}%` }}
                 />
               </div>
-              <div className="mt-1.5 flex items-center justify-between text-[11px] tabular-nums text-os-ink/70">
+              <div className="mt-1.5 flex items-center justify-between text-[11px] tabular-nums text-os-ink/80">
                 <span>{formatTime(currentTime)}</span>
                 <span>-{formatTime(remaining)}</span>
               </div>
@@ -217,7 +217,7 @@ export const NowPlaying = ({ open, onClose }: NowPlayingProps) => {
 
             {/* Up next */}
             <div className="mt-2 border-t border-os-ink/10 pt-2.5">
-              <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-os-ink/70">
+              <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-os-ink/80">
                 Up Next
               </div>
               <div className="flex flex-col gap-0.5">

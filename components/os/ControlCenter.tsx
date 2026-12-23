@@ -63,7 +63,7 @@ const ToggleCard = ({
       <span className="block truncate text-[13px] leading-snug font-semibold">
         {label}
       </span>
-      <span className="block truncate text-[11px] leading-snug text-os-ink/70">
+      <span className="block truncate text-[11px] leading-snug text-os-ink/80">
         {sublabel}
       </span>
     </span>
@@ -92,7 +92,7 @@ const SliderRow = ({
 
   return (
     <div className={cn(styles.controlTile, "relative rounded-[13px] px-3 py-2.5")}>
-      <span className="absolute top-3 right-3 text-[11px] text-os-ink/70" aria-hidden>
+      <span className="absolute top-3 right-3 text-[11px] text-os-ink/80" aria-hidden>
         {percent}%
       </span>
       {glassReady ? (
@@ -113,7 +113,7 @@ const SliderRow = ({
         <>
           <span className="block text-[13px] font-semibold">{label}</span>
           <div className="mt-2 flex h-6 items-center gap-2.5">
-            <Icon name={icon} className="size-4 shrink-0 text-os-ink/75" />
+            <Icon name={icon} className="size-4 shrink-0 text-os-ink/85" />
             <input
               type="range"
               min={min}
@@ -144,7 +144,7 @@ const NowPlayingCard = () => {
       <TrackCover track={track} className="size-10 rounded-[10px]" />
       <div className="min-w-0 flex-1">
         <div className="truncate text-[13px] font-semibold">{track.title}</div>
-        <div className="truncate text-[11px] text-os-ink/70">{track.artist}</div>
+        <div className="truncate text-[11px] text-os-ink/80">{track.artist}</div>
       </div>
       <button
         type="button"
@@ -168,7 +168,7 @@ const NowPlayingCard = () => {
             playClick();
             next();
           }}
-          className="grid size-7 shrink-0 place-items-center rounded-full text-os-ink/70 transition-colors hover:bg-os-ink/15 hover:text-os-ink"
+          className="grid size-7 shrink-0 place-items-center rounded-full text-os-ink/80 transition-colors hover:bg-os-ink/15 hover:text-os-ink"
           aria-label="Next track"
         >
           <SkipForward className="h-4 w-4 fill-current" />

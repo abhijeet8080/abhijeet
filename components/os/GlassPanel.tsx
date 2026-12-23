@@ -12,12 +12,12 @@ interface GlassPanelProps
   live?: boolean;
   /** Classes for the element that places and animates the panel. */
   wrapperClassName?: string;
-  /** Classes for the frosted pane that holds the content. */
+  /** Classes for the element that holds the content. */
   paneClassName?: string;
   children: ReactNode;
 }
 
-/** A clear slab of liquid glass with its content on a frosted pane. */
+/** One sheet of liquid glass, frosted behind its content and clear at the rim. */
 export const GlassPanel = ({
   size,
   live,

@@ -1,18 +1,16 @@
 .window {
   --window-rim: 12px;
   --window-ink: #f4f4f6;
-  --window-muted: #a6a8b0;
+  --window-muted: #c6c8ce;
   --window-bg: rgb(30 31 34 / 93%);
   --window-sidebar: rgb(34 37 41 / 68%);
   --window-edge: rgb(255 255 255 / 20%);
-  --window-pane: rgb(24 25 28 / 72%);
   --window-outline: rgb(0 0 0 / 60%);
   --window-capsule: rgb(255 255 255 / 9%);
   --window-selected: rgb(255 255 255 / 13%);
   --window-hover: rgb(255 255 255 / 7%);
   --window-card: rgb(255 255 255 / 8%);
   --window-idle-light: #5d5f66;
-  --window-tint-strength: 24%;
   --window-blue: #0a84ff;
   --window-accent: color-mix(in srgb, var(--os-accent) 65%, white);
   --window-error: #ff6961;
@@ -34,11 +32,10 @@
 
 :global([data-appearance="light"]) .window {
   --window-ink: #1d1d1f;
-  --window-muted: #63646a;
+  --window-muted: #505157;
   --window-bg: rgb(255 255 255 / 95%);
   --window-sidebar: rgb(240 245 246 / 66%);
   --window-edge: rgb(255 255 255 / 80%);
-  --window-pane: rgb(255 255 255 / 80%);
   --window-outline: rgb(0 0 0 / 20%);
   --window-capsule: rgb(255 255 255 / 85%);
   --window-selected: rgb(0 0 0 / 9%);
@@ -89,14 +86,10 @@
   box-shadow: 0 0 0 0.5px var(--window-outline), 0 28px 70px var(--window-shadow);
 }
 
-/* Frosted panes rest on the clear slab, leaving its bent rim in view. */
-.window[data-glass-ready] :is(.pane, .terminalPane, .sidebar) {
-  backdrop-filter: blur(22px) saturate(140%);
-}
-
-.window[data-glass-ready] :is(.pane, .terminalPane) {
-  background: var(--window-pane);
-  box-shadow: inset 0 0 0 0.5px var(--window-edge), 0 4px 18px rgb(0 0 0 / 14%);
+/* The window is then one sheet of glass, so the sidebar has no box of its own. */
+.window[data-glass-ready] .sidebar {
+  background: none;
+  box-shadow: none;
 }
 
 .pane {
@@ -105,14 +98,9 @@
 }
 
 .terminalPane {
-  --window-pane: rgb(16 17 20 / 58%);
   height: calc(100% - 2 * var(--window-rim));
   margin: var(--window-rim);
   border-radius: calc(28px - var(--window-rim));
-}
-
-:global([data-appearance="light"]) .terminalPane {
-  --window-pane: rgb(255 255 255 / 68%);
 }
 
 /* Traffic lights float over the sidebar (or toolbar), level with the toolbar. */
@@ -171,7 +159,7 @@
   touch-action: none;
 }
 
-/* A floating glass panel, tinted by the wallpaper like the dock. */
+/* Tinted by the wallpaper while the window is plain frost. */
 .sidebar {
   flex: none;
   width: 204px;
@@ -180,7 +168,7 @@
   background:
     linear-gradient(
       160deg,
-      color-mix(in srgb, var(--dock-tint) var(--window-tint-strength), transparent),
+      color-mix(in srgb, var(--dock-tint) 24%, transparent),
       color-mix(in srgb, var(--dock-tint) 12%, transparent)
     ),
     var(--window-sidebar);
@@ -188,14 +176,9 @@
   transition: --dock-tint 700ms ease;
 }
 
-/* Small text and icons need more contrast on the tinted glass. */
-:global(:root:not([data-appearance="light"])) .sidebar {
-  --window-muted: #c6c8ce;
+/* The icons need more contrast on the tinted glass. */
+:global(:root:not([data-appearance="light"])) .row {
   --window-blue: #5eb1ff;
-}
-
-:global([data-appearance="light"]) .sidebar {
-  --window-muted: #505157;
 }
 
 .sidebarTop {

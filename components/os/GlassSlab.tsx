@@ -4,8 +4,9 @@ import { GlassLayer, type GlassOptics } from "@/components/liquid-glass/glass-la
 import { useAnimatedGraphics } from "@/hooks/useAnimatedGraphics";
 import { useAppearance } from "@/hooks/useAppearance";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import styles from "./DesktopChrome.module.css";
 
-// A clear slab that bends the page at its rim. The panes resting on it frost it.
+// A clear slab that bends the page at its rim. Frost laid over it melts away there.
 const SLAB: GlassOptics = {
   bendMode: "bezel",
   refraction: 2,
@@ -62,7 +63,10 @@ const GlassSlab = ({ tint, optics, enabled = true, live = true }: GlassSlabProps
 
 /** For windows, Spotlight and cards: follows the light or dark appearance. */
 export const PanelGlass = (props: Pick<GlassSlabProps, "enabled" | "live">) => (
-  <GlassSlab {...PANEL_TINT[useAppearance()]} {...props} />
+  <>
+    <GlassSlab {...PANEL_TINT[useAppearance()]} {...props} />
+    <div className={styles.panelFrost} aria-hidden />
+  </>
 );
 
 export const BarGlass = () => <GlassSlab {...BAR_TINT} />;

@@ -37,11 +37,11 @@ const CalendarWidget = ({ live }: { live: boolean }) => {
         <span className="text-[13px] font-semibold text-os-accent-text">
           {now.toLocaleDateString("en-US", { month: "long" })}
         </span>
-        <span className="text-[13px] font-medium text-os-ink/70">{year}</span>
+        <span className="text-[13px] font-medium text-os-ink/80">{year}</span>
       </div>
       <div className="grid grid-cols-7 gap-y-1 text-center">
         {WEEKDAYS.map((d, i) => (
-          <span key={i} className="text-[10px] font-semibold text-os-ink/70">
+          <span key={i} className="text-[10px] font-semibold text-os-ink/80">
             {d}
           </span>
         ))}
@@ -51,7 +51,7 @@ const CalendarWidget = ({ live }: { live: boolean }) => {
             className={
               day === today
                 ? cn(styles.accentFill, "mx-auto flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white")
-                : "text-[11px] text-os-ink/75"
+                : "text-[11px] text-os-ink/85"
             }
           >
             {day ?? ""}
@@ -93,7 +93,7 @@ const GithubWidget = ({ live }: { live: boolean }) => {
             <div className="text-[15px] font-bold text-os-ink">
               {loading ? "–" : s.value ?? 0}
             </div>
-            <div className="text-[9px] uppercase tracking-wide text-os-ink/70">
+            <div className="text-[9px] uppercase tracking-wide text-os-ink/80">
               {s.label}
             </div>
           </div>
@@ -163,7 +163,7 @@ export const NotificationCenter = ({
               <GithubWidget live={live} />
 
               {focusDND && (
-                <GlassPanel size="card" live={live} paneClassName="px-3 py-2.5 text-center text-[11px] text-os-ink/70">
+                <GlassPanel size="card" live={live} paneClassName="px-3 py-2.5 text-center text-[11px] text-os-ink/80">
                   Do Not Disturb is on — notifications are silenced
                 </GlassPanel>
               )}
@@ -187,11 +187,11 @@ export const NotificationCenter = ({
                           <span className="text-[12px] font-semibold text-os-ink/90">
                             {n.title}
                           </span>
-                          <span className="shrink-0 text-[10px] text-os-ink/70">
+                          <span className="shrink-0 text-[10px] text-os-ink/80">
                             {n.time}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[11px] leading-relaxed text-os-ink/70">
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-os-ink/80">
                           {n.body}
                         </p>
                       </div>
