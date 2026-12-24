@@ -34,7 +34,6 @@
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-os-ink: var(--os-ink);
-  --color-os-accent-text: var(--os-accent-text);
   --color-os-panel: var(--os-panel);
   --color-os-accent: var(--os-accent);
   --color-input: var(--input);
@@ -102,11 +101,9 @@
   --input: hsl(242 25% 4%);
   --ring: hsl(193 85% 66%);
   --os-accent: #0a84ff;
-  /* System surfaces (windows, menus, panels). Page sections stay dark. */
-  --os-ink: #fff;
-  --os-accent-text: var(--os-accent);
+  /* Menus and panels. The wallpaper shows through them, so their text is the name's color. */
+  --os-ink: rgb(var(--wall-ink));
   --os-panel: rgb(28 28 32 / 85%);
-  --os-shadow: 0 0 2px rgb(0 0 0 / 50%), 0 1px 4px rgb(0 0 0 / 65%), 0 0 12px rgb(0 0 0 / 50%);
   --os-icon-shadow: drop-shadow(0 0 1px rgb(0 0 0 / 50%)) drop-shadow(0 1px 3px rgb(0 0 0 / 45%));
   /* Whatever sits right on the wallpaper: the name, buttons, menu bar, dock. */
   --wall-ink: 255 255 255;
@@ -143,20 +140,14 @@
   --wall-contrast: 255 255 255;
   --wall-shadow: 0 0 2px white, 0 0 4px white;
   --wall-shadow-small: 0 0 1px white, 0 0 2px white, 0 0 3px white, 0 0 5px white, 0 0 8px white, 0 0 12px white, 0 0 18px white;
+  --os-panel: rgb(246 247 249 / 88%);
+  --os-icon-shadow: drop-shadow(0 0 2px white) drop-shadow(0 0 4px white);
 }
 
 .on-wallpaper {
   color: rgb(var(--wall-ink));
   text-shadow: var(--wall-shadow);
   transition: color 700ms;
-}
-
-[data-appearance="light"] {
-  --os-ink: #1d1d1f;
-  --os-accent-text: color-mix(in srgb, var(--os-accent) 52%, black);
-  --os-panel: rgb(246 247 249 / 88%);
-  --os-shadow: 0 0 2px white, 0 0 4px white, 0 0 8px white, 0 0 14px white;
-  --os-icon-shadow: drop-shadow(0 0 2px white) drop-shadow(0 0 4px white);
 }
 
 @layer base {

@@ -15,6 +15,8 @@
   --window-accent: color-mix(in srgb, var(--os-accent) 65%, white);
   --window-error: #ff6961;
   --window-shadow: rgb(0 0 0 / 34%);
+  --window-text-shadow: 0 0 2px rgb(0 0 0 / 50%), 0 1px 4px rgb(0 0 0 / 65%), 0 0 12px rgb(0 0 0 / 50%);
+  --window-icon-shadow: drop-shadow(0 0 1px rgb(0 0 0 / 50%)) drop-shadow(0 1px 3px rgb(0 0 0 / 45%));
   position: relative;
   isolation: isolate;
   border-radius: 28px;
@@ -46,6 +48,8 @@
   --window-accent: color-mix(in srgb, var(--os-accent) 52%, black);
   --window-error: #c9271e;
   --window-shadow: rgb(0 0 0 / 22%);
+  --window-text-shadow: 0 0 2px white, 0 0 4px white, 0 0 8px white, 0 0 14px white;
+  --window-icon-shadow: drop-shadow(0 0 2px white) drop-shadow(0 0 4px white);
   color-scheme: light;
 }
 
@@ -86,7 +90,7 @@
 .window[data-glass-ready] {
   --window-muted: var(--window-ink);
   font-weight: 500;
-  text-shadow: var(--os-shadow);
+  text-shadow: var(--window-text-shadow);
 }
 
 /* Browsers reset the shadow on form controls. */
@@ -101,7 +105,7 @@
 
 .window[data-glass-ready] :is(.capsule svg, .row > svg) {
   color: var(--window-ink);
-  filter: var(--os-icon-shadow);
+  filter: var(--window-icon-shadow);
 }
 
 .window[data-glass-ready] .shadow {

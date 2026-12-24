@@ -38,7 +38,7 @@ export const GlassPanel = ({
           size === "menu" && styles.slabMenu
         )}
       >
-        <PanelGlass large={size === "large"} live={live} />
+        <PanelGlass live={live} />
         <div className={cn(styles.slabPane, paneClassName)}>{children}</div>
       </div>
     </motion.div>

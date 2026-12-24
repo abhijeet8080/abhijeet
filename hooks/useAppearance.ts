@@ -3,11 +3,12 @@ import { getWallpaper } from "@/constant/wallpapers";
 import { useSystemStore } from "@/store/systemStore";
 import { useWallpaperStore } from "@/store/wallpaperStore";
 
-const useWallpaperAppearance = () =>
+/** Light where the wallpaper needs dark text. Menus and panels always follow this. */
+export const useWallpaperAppearance = () =>
   useWallpaperStore((s) => (getWallpaper(s.currentId).darkText ? "light" : "dark"));
 
 /**
- * The appearance in effect. "auto" follows the wallpaper by the same rule as the
+ * The appearance of windows. "auto" follows the wallpaper by the same rule as the
  * name on the desktop: white text, or dark text on the bright scenes.
  */
 export const useAppearance = (): "light" | "dark" => {

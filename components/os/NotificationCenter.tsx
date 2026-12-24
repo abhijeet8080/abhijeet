@@ -34,7 +34,7 @@ const CalendarWidget = ({ live }: { live: boolean }) => {
   return (
     <GlassPanel size="card" live={live} paneClassName="p-3">
       <div className="mb-2 flex items-baseline justify-between">
-        <span className="text-[13px] font-semibold text-os-accent-text">
+        <span className="text-[13px] font-semibold text-os-ink">
           {now.toLocaleDateString("en-US", { month: "long" })}
         </span>
         <span className="text-[13px] font-medium text-os-ink/80">{year}</span>

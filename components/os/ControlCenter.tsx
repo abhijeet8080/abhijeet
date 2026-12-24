@@ -17,7 +17,7 @@ import { useMusicStore } from "@/store/musicStore";
 import { PLAYLIST } from "@/constant/music";
 import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
 import { Icon } from "@/components/liquid-glass/controls/Icon";
-import { useAppearance, useToggleAppearance } from "@/hooks/useAppearance";
+import { useAppearance, useToggleAppearance, useWallpaperAppearance } from "@/hooks/useAppearance";
 import { useAccentStore } from "@/store/accentStore";
 import { GlassPanel } from "./GlassPanel";
 import { TrackCover } from "./NowPlaying";
@@ -85,7 +85,7 @@ const SliderRow = ({
   onChange: (v: number) => void;
   glassReady: boolean;
 }) => {
-  const appearance = useAppearance();
+  const appearance = useWallpaperAppearance();
   const accent = useAccentStore((state) => state.osAccent);
   const percent = Math.round(value * 100);
   const changePercent = (next: number) => onChange(next / 100);

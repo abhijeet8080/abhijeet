@@ -86,7 +86,7 @@
   letter-spacing: normal;
 }
 
-:global([data-appearance="light"]) .slabPane.controlPane {
+:global([data-wallpaper-ink="dark"]) .slabPane.controlPane {
   --tile-edge: rgb(0 0 0 / 7%);
   --tile-top: rgb(255 255 255 / 80%);
   --tile-bottom: rgb(255 255 255 / 56%);
@@ -122,7 +122,7 @@ button.controlTile:hover {
   color: color-mix(in srgb, var(--os-ink) 82%, transparent);
 }
 
-:global([data-appearance="light"]) [aria-pressed="true"] .toggleIcon {
+:global([data-wallpaper-ink="dark"]) [aria-pressed="true"] .toggleIcon {
   background: color-mix(in srgb, var(--os-accent) 50%, #16324a);
   color: white;
 }
@@ -146,7 +146,7 @@ button.controlTile:hover {
   box-shadow: 0 0 0 0.5px var(--slab-edge);
 }
 
-:global([data-appearance="light"]) .slab {
+:global([data-wallpaper-ink="dark"]) .slab {
   --slab-edge: rgb(255 255 255 / 80%);
 }
 
@@ -221,11 +221,11 @@ button.controlTile:hover {
 /* The glass is clear, so text needs a shadow, as the name on the desktop does. */
 .slab[data-glass-ready] .slabPane {
   font-weight: 500;
-  text-shadow: var(--os-shadow);
+  text-shadow: var(--wall-shadow-small);
 }
 
 /* White tiles would turn the clear glass milky. */
-:global([data-appearance="light"]) .slab[data-glass-ready] .slabPane.controlPane {
+:global([data-wallpaper-ink="dark"]) .slab[data-glass-ready] .slabPane.controlPane {
   --tile-edge: rgb(255 255 255 / 40%);
   --tile-top: rgb(255 255 255 / 20%);
   --tile-bottom: rgb(255 255 255 / 10%);
@@ -363,7 +363,7 @@ button.controlTile:hover {
     backdrop-filter: none;
   }
 
-  :global([data-appearance="light"]) .slab {
+  :global([data-wallpaper-ink="dark"]) .slab {
     background: #f3f5f8;
   }
 }

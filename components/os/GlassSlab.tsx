@@ -2,9 +2,7 @@
 
 import { GlassLayer, type GlassOptics } from "@/components/liquid-glass/glass-layer";
 import { useAnimatedGraphics } from "@/hooks/useAnimatedGraphics";
-import { useAppearance } from "@/hooks/useAppearance";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { useOverPage } from "@/hooks/useOverPage";
 
 // One even piece of glass: its rim bends the page, and its tint and softness run
 // from edge to edge. Nothing is laid over it, or it stops looking like glass.
@@ -23,17 +21,11 @@ const SLAB: GlassOptics = {
 
 /** What floats above the desktop, and so is never seen through the glass. */
 const ABOVE = "[data-os-chrome]:not([data-on-desktop]), [data-sonner-toaster]";
-/** Panels hold text, so only the wallpaper shows through them, not the desktop's own text. */
-const BEHIND_PANELS = "[data-os-chrome], [data-hero-content], [data-sonner-toaster]";
+/** Panels hold text, so only the wallpaper shows through them, never the page's own text. */
+const BEHIND_PANELS = "[data-os-chrome], #app-content, [data-sonner-toaster]";
 
 // Everything on the desktop is this same clear glass.
 const CLEAR = { tint: 0.12, blur: 2, optics: { ...SLAB, tintColor: "#ffffff" } };
-
-// Panels need cover once page text is behind them. Over the hero they are always clear.
-const COVERED = {
-  dark: { tint: 0.5, optics: { ...SLAB, tintColor: "#16181c" } },
-  light: { tint: 0.58, optics: { ...SLAB, tintColor: "#ffffff" } },
-};
 
 interface GlassSlabProps {
   tint: number;
@@ -74,14 +66,9 @@ const GlassSlab = ({ tint, blur, optics, enabled = true, swell = false, live = t
 };
 
 /** For windows, Spotlight, menus and cards. */
-export const PanelGlass = ({
-  large = false,
-  ...props
-}: Pick<GlassSlabProps, "enabled" | "live"> & { large?: boolean }) => {
-  const appearance = useAppearance();
-  const glass = useOverPage() ? { ...COVERED[appearance], blur: large ? 13 : 3 } : CLEAR;
-  return <GlassSlab {...glass} except={BEHIND_PANELS} {...props} />;
-};
+export const PanelGlass = (props: Pick<GlassSlabProps, "enabled" | "live">) => (
+  <GlassSlab {...CLEAR} except={BEHIND_PANELS} {...props} />
+);
 
 export const BarGlass = () => <GlassSlab {...CLEAR} />;
 
