@@ -34,7 +34,7 @@ export const ExperienceWindow = () => (
           <Tabs.Tab
             key={id}
             value={id}
-            className="cursor-pointer rounded-xl px-3 py-2.5 text-left text-[0.95rem] font-semibold outline-none hover:bg-[rgb(var(--wall-ink)/0.08)] focus-visible:ring-2 focus-visible:ring-current data-active:bg-[rgb(var(--wall-ink)/0.16)] data-active:inset-ring data-active:inset-ring-[rgb(var(--wall-ink)/0.25)]"
+            className="cursor-pointer rounded-xl px-3 py-2.5 text-left text-[0.95rem] font-semibold outline-none [text-shadow:inherit] hover:bg-[rgb(var(--wall-ink)/0.08)] focus-visible:ring-2 focus-visible:ring-current data-active:bg-[rgb(var(--wall-ink)/0.16)] data-active:inset-ring data-active:inset-ring-[rgb(var(--wall-ink)/0.25)]"
           >
             {title}
           </Tabs.Tab>

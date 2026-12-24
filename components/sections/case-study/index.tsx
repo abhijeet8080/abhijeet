@@ -1,19 +1,16 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { serif } from "@/app/fonts";
+import { ArrowUpRight } from "lucide-react";
 import { AppTile } from "@/components/common/app-tile";
+import { BackLink } from "@/components/common/back-link";
 import { GlassLink } from "@/components/common/glass-link";
 import { demos } from "@/components/common/project-demo";
+import { wallHeading } from "@/components/common/wall-heading";
 import { Widget } from "@/components/common/widget";
 import { CASE_STUDIES, type CaseStudy as Study } from "@/constant/caseStudies";
 import { findStackIcon } from "@/constant/stackIcons";
 import { cn } from "@/lib/utils";
 
-const heading = cn(
-  serif.className,
-  "leading-none tracking-tight [text-shadow:var(--wall-shadow)] in-data-[wallpaper-ink=dark]:[text-shadow:var(--wall-shadow-small)]"
-);
-const cardTitle = cn(heading, "text-[2rem]");
+const cardTitle = cn(wallHeading, "text-[2rem]");
 const line = "border-[rgb(var(--wall-ink)/0.25)]";
 
 /** A project as an App Store page: its icon and name, then what it does and how. */
@@ -24,18 +21,12 @@ export const CaseStudy = ({ slug, name, tagline, status, links, metrics, overvie
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pt-10 pb-28 tracking-normal [--wall-shadow-small:var(--wall-shadow-read)] sm:px-8 lg:max-w-[68rem]">
-      <Link
-        href="/projects"
-        className="on-wallpaper inline-flex min-h-11 items-center gap-2 rounded-md text-[0.95rem] font-semibold underline-offset-4 outline-none [text-shadow:var(--wall-shadow-small)] hover:underline focus-visible:ring-2 focus-visible:ring-current"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
-        All projects
-      </Link>
+      <BackLink href="/projects">All projects</BackLink>
 
       <header className="on-wallpaper mt-2 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
         <AppTile {...icon} className="size-24 sm:size-36" />
         <div>
-          <h1 className={cn(heading, "text-6xl sm:text-8xl")}>{name}</h1>
+          <h1 className={cn(wallHeading, "text-6xl sm:text-8xl")}>{name}</h1>
           <p className="mt-3 max-w-2xl text-lg leading-snug font-semibold text-pretty [text-shadow:var(--wall-shadow-small)] sm:text-xl">
             {tagline}
           </p>
@@ -65,7 +56,7 @@ export const CaseStudy = ({ slug, name, tagline, status, links, metrics, overvie
               className={cn(line, "flex flex-col-reverse justify-end gap-1.5 even:border-l even:pl-5 lg:not-first:border-l lg:not-first:pl-5")}
             >
               <dt className="text-sm">{metric.label}</dt>
-              <dd className={cn(heading, "text-3xl sm:text-4xl")}>{metric.value}</dd>
+              <dd className={cn(wallHeading, "text-3xl sm:text-4xl")}>{metric.value}</dd>
             </div>
           ))}
         </dl>
@@ -86,7 +77,7 @@ export const CaseStudy = ({ slug, name, tagline, status, links, metrics, overvie
       </section>
 
       <section aria-labelledby="features" className="mt-14">
-        <h2 id="features" className={cn(heading, "on-wallpaper text-4xl sm:text-5xl")}>
+        <h2 id="features" className={cn(wallHeading, "on-wallpaper text-4xl sm:text-5xl")}>
           Key features
         </h2>
         {/* Three to a row. When that leaves two over, they share the last row. */}
@@ -152,7 +143,7 @@ export const CaseStudy = ({ slug, name, tagline, status, links, metrics, overvie
       </div>
 
       <nav aria-labelledby="more-projects" className="mt-14">
-        <h2 id="more-projects" className={cn(heading, "on-wallpaper text-4xl sm:text-5xl")}>
+        <h2 id="more-projects" className={cn(wallHeading, "on-wallpaper text-4xl sm:text-5xl")}>
           More projects
         </h2>
         <Widget className="mt-5 p-3 sm:p-3">
