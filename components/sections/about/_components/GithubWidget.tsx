@@ -3,7 +3,7 @@
 import { serif } from "@/app/fonts";
 import { useCodingStats } from "@/hooks/useCodingStats";
 import { cn } from "@/lib/utils";
-import { Widget } from "./Widget";
+import { Widget } from "@/components/common/widget";
 
 export const GithubWidget = ({ className }: { className?: string }) => {
   const { github, loading } = useCodingStats();

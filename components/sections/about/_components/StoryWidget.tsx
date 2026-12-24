@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { serif } from "@/app/fonts";
 import { profile } from "@/constant";
 import { cn } from "@/lib/utils";
-import { Widget } from "./Widget";
+import { Widget } from "@/components/common/widget";
 
 // The first sentence is the headline, the rest is the story.
 const [intro] = profile.about;

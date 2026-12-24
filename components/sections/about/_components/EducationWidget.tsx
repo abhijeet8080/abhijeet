@@ -1,7 +1,7 @@
 import { serif } from "@/app/fonts";
 import { profile } from "@/constant";
 import { cn } from "@/lib/utils";
-import { Widget } from "./Widget";
+import { Widget } from "@/components/common/widget";
 
 const { degree, major, uni, batch, location } = profile.education;
 

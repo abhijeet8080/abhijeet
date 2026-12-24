@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { profile } from "@/constant";
-import { Widget } from "./Widget";
+import { Widget } from "@/components/common/widget";
 
 export const PhotoWidget = ({ className }: { className?: string }) => (
   <Widget className={className}>

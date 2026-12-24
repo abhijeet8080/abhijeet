@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { serif } from "@/app/fonts";
 import { profile } from "@/constant";
 import { cn } from "@/lib/utils";
-import { Widget } from "./Widget";
+import { Widget } from "@/components/common/widget";
 
 const timeZone = "Asia/Kolkata";
 const clock = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" });

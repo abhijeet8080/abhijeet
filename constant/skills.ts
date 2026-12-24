@@ -7,10 +7,11 @@ import {
   FaJava,
   FaNodeJs,
   FaReact,
-  FaSquareJs,
 } from "react-icons/fa6";
 
 import {
+  SiDeepgram,
+  SiDeepseek,
   SiExpress,
   SiGithubactions,
   SiGooglegemini,
@@ -18,87 +19,88 @@ import {
   SiMongodb,
   SiNextdotjs,
   SiPrisma,
+  SiQdrant,
   SiRedis,
   SiRedux,
   SiSupabase,
   SiTailwindcss,
-  SiTypescript,
   SiVercel,
   SiZod,
 } from "react-icons/si";
 
 import { BiLogoPostgresql } from "react-icons/bi";
 import {
-  TbBrain,
   TbBrandOpenai,
   TbBrandTwilio,
   TbLayoutList,
-  TbVector,
   TbVectorTriangle,
-  TbWaveSine,
 } from "react-icons/tb";
 import { VscAzure } from "react-icons/vsc";
 
-interface LogoProps {
+interface Skill {
   title: string;
-  logoComponent: IconType;
-  color?: string;
+  /** A logo, or the letters that are the logo. */
+  mark: IconType | string;
+  /** Colour of the icon's tile. */
+  tile: string;
+  /** Colour of the mark. White if left out. */
+  ink?: string;
 }
 
-interface SkillsDataProps {
+interface SkillGroup {
   title: string;
-  data: LogoProps[];
+  data: Skill[];
 }
 
-export const skillsData: SkillsDataProps[] = [
+export const skillsData: SkillGroup[] = [
   {
-    title: "Languages & Frameworks",
+    title: "Languages and frameworks",
     data: [
-      { title: "TypeScript", logoComponent: SiTypescript, color: "#3178C6" },
-      { title: "JavaScript", logoComponent: FaSquareJs, color: "#F7DF1E" },
-      { title: "Java", logoComponent: FaJava, color: "#ED8B00" },
-      { title: "Node.js", logoComponent: FaNodeJs, color: "#339933" },
-      { title: "Express.js", logoComponent: SiExpress, color: "#FFFFFF" },
-      { title: "Hono", logoComponent: SiHono, color: "#FF3600" },
-      { title: "Next.js", logoComponent: SiNextdotjs, color: "#FFFFFF" },
-      { title: "React", logoComponent: FaReact, color: "#61DAFB" },
-      { title: "Tailwind CSS", logoComponent: SiTailwindcss, color: "#06B6D4" },
+      { title: "TypeScript", mark: "TS", tile: "#3178C6" },
+      { title: "JavaScript", mark: "JS", tile: "#F7DF1E", ink: "#111111" },
+      { title: "Java", mark: FaJava, tile: "#E76F00" },
+      { title: "Node.js", mark: FaNodeJs, tile: "#3C873A" },
+      { title: "Express.js", mark: SiExpress, tile: "#1B1B1D" },
+      { title: "Hono", mark: SiHono, tile: "#FF5B1F" },
+      { title: "Next.js", mark: SiNextdotjs, tile: "#0A0A0A" },
+      { title: "React", mark: FaReact, tile: "#20232A", ink: "#61DAFB" },
+      { title: "Tailwind CSS", mark: SiTailwindcss, tile: "#0B1220", ink: "#38BDF8" },
     ],
   },
   {
-    title: "AI, Voice & LLMs",
+    title: "AI, voice and LLMs",
     data: [
-      { title: "OpenAI", logoComponent: TbBrandOpenai, color: "#FFFFFF" },
-      { title: "Gemini", logoComponent: SiGooglegemini, color: "#8AB4F8" },
-      { title: "DeepSeek", logoComponent: TbBrain, color: "#4D6BFE" },
-      { title: "Deepgram", logoComponent: TbWaveSine, color: "#13EF93" },
-      { title: "Twilio", logoComponent: TbBrandTwilio, color: "#F22F46" },
-      { title: "Vercel AI SDK", logoComponent: SiVercel, color: "#FFFFFF" },
-      { title: "RAG Pipelines", logoComponent: TbVectorTriangle, color: "#FF6B6B" },
-      { title: "Zod", logoComponent: SiZod, color: "#3E67B1" },
+      { title: "OpenAI", mark: TbBrandOpenai, tile: "#0A0A0A" },
+      { title: "Gemini", mark: SiGooglegemini, tile: "#4A7DF0" },
+      { title: "DeepSeek", mark: SiDeepseek, tile: "#4D6BFE" },
+      { title: "Deepgram", mark: SiDeepgram, tile: "#0B0B0C", ink: "#13EF93" },
+      { title: "Twilio", mark: TbBrandTwilio, tile: "#F22F46" },
+      { title: "Vercel AI SDK", mark: SiVercel, tile: "#0A0A0A" },
+      { title: "RAG Pipelines", mark: TbVectorTriangle, tile: "#E8505B" },
+      { title: "Zod", mark: SiZod, tile: "#2D5FB0" },
     ],
   },
   {
-    title: "Databases & State",
+    title: "Databases and state",
     data: [
-      { title: "PostgreSQL", logoComponent: BiLogoPostgresql, color: "#58A6FF" },
-      { title: "MongoDB", logoComponent: SiMongodb, color: "#47A248" },
-      { title: "Redis", logoComponent: SiRedis, color: "#FF4438" },
-      { title: "Qdrant", logoComponent: TbVector, color: "#DC244C" },
-      { title: "Supabase", logoComponent: SiSupabase, color: "#3ECF8E" },
-      { title: "Prisma", logoComponent: SiPrisma, color: "#38BDF8" },
-      { title: "BullMQ", logoComponent: TbLayoutList, color: "#E11D48" },
-      { title: "Redux Toolkit", logoComponent: SiRedux, color: "#764ABC" },
+      { title: "PostgreSQL", mark: BiLogoPostgresql, tile: "#336791" },
+      { title: "MongoDB", mark: SiMongodb, tile: "#0B3B2E", ink: "#4DB33D" },
+      { title: "Redis", mark: SiRedis, tile: "#E5352B" },
+      { title: "Qdrant", mark: SiQdrant, tile: "#DC244C" },
+      { title: "Supabase", mark: SiSupabase, tile: "#1C1C1C", ink: "#3ECF8E" },
+      { title: "Prisma", mark: SiPrisma, tile: "#1B2A3D" },
+      { title: "BullMQ", mark: TbLayoutList, tile: "#D31B45" },
+      { title: "Redux Toolkit", mark: SiRedux, tile: "#764ABC" },
     ],
   },
   {
-    title: "Infrastructure & DevOps",
+    title: "Infrastructure and DevOps",
     data: [
-      { title: "Docker", logoComponent: FaDocker, color: "#2496ED" },
-      { title: "GitHub Actions", logoComponent: SiGithubactions, color: "#2088FF" },
-      { title: "Azure", logoComponent: VscAzure, color: "#0078D4" },
-      { title: "Git", logoComponent: FaGitAlt, color: "#F05032" },
-      { title: "GitHub", logoComponent: FaGithub, color: "#FFFFFF" },
+      { title: "Docker", mark: FaDocker, tile: "#1D8FE8" },
+      { title: "GitHub Actions", mark: SiGithubactions, tile: "#2088FF" },
+      { title: "Azure", mark: VscAzure, tile: "#0A6CC4" },
+      { title: "Git", mark: FaGitAlt, tile: "#F05032" },
+      { title: "GitHub", mark: FaGithub, tile: "#18181B" },
     ],
   },
 ];

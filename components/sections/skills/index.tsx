@@ -1,51 +1,37 @@
-"use client";
-
-import { motion } from "motion/react";
-import { SectionHeader } from "@/components/common";
+import { serif } from "@/app/fonts";
+import { Widget } from "@/components/common/widget";
 import { skillsData } from "@/constant/skills";
+import { cn } from "@/lib/utils";
+import { SkillIcon } from "./_components/SkillIcon";
 
-import { SkillChip } from "./_components/SkillChip";
-
-export const SkillsSection = () => {
-  return (
-    <section
-      id="skills"
-      className="relative w-full select-none py-24 md:py-32"
+/** Skills as app icons, in one open folder per group. */
+export const SkillsSection = () => (
+  <section
+    id="skills"
+    aria-labelledby="skills-heading"
+    className="relative z-10 flex w-full scroll-mt-7 flex-col justify-center px-4 py-16 sm:px-8 lg:min-h-screen lg:py-20"
+  >
+    <h2
+      id="skills-heading"
+      className={cn(serif.className, "on-wallpaper text-center text-5xl leading-none tracking-tight sm:text-6xl")}
     >
-      <div className="mx-auto w-full max-w-5xl px-6 md:px-12 lg:px-20">
-        <div className="mb-20 md:mb-24">
-          <SectionHeader number="03" title="Skills" align="right" />
-        </div>
-
-        <motion.dl
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col gap-8 md:gap-6"
-        >
-          {skillsData.map((skillCategory) => (
-            <div
-              key={skillCategory.title}
-              className="grid grid-cols-1 gap-3 md:grid-cols-[13rem_1fr] md:gap-6 md:items-start"
-            >
-              <dt className="font-mono text-xs font-semibold uppercase tracking-widest text-primary/60 md:pt-3">
-                {skillCategory.title}
-              </dt>
-              <dd className="flex flex-wrap gap-2.5 md:gap-3">
-                {skillCategory.data.map((skill) => (
-                  <SkillChip
-                    key={skill.title}
-                    LogoComponent={skill.logoComponent}
-                    color={skill.color ?? "#ffffff"}
-                    title={skill.title}
-                  />
-                ))}
-              </dd>
-            </div>
-          ))}
-        </motion.dl>
-      </div>
-    </section>
-  );
-};
+      What I build with
+    </h2>
+    <div className="mx-auto mt-8 grid w-full max-w-2xl gap-3 sm:gap-4 lg:max-w-5xl lg:grid-cols-2">
+      {skillsData.map((group) => (
+        <Widget key={group.title}>
+          <h3
+            className={cn(serif.className, "text-[1.7rem] leading-none tracking-tight [text-shadow:var(--wall-shadow)]")}
+          >
+            {group.title}
+          </h3>
+          <ul className="-mx-2 mt-5 grid grid-cols-4 gap-x-1 gap-y-4 sm:grid-cols-5">
+            {group.data.map((skill) => (
+              <SkillIcon key={skill.title} {...skill} />
+            ))}
+          </ul>
+        </Widget>
+      ))}
+    </div>
+  </section>
+);
