@@ -24,16 +24,11 @@ export default function Home() {
           <SkillsSection />
           <ExperienceSection />
           <WorkSection />
-          <div data-dimmed-page className="relative isolate z-10">
-            {/* Fades in, so the open wallpaper above does not end in a hard line */}
-            <div
-              aria-hidden
-              className="absolute inset-0 -z-10 bg-black/30 mask-[linear-gradient(transparent,black_7rem)] backdrop-blur-sm"
-            />
-            <ContactSection />
-          </div>
+          <ContactSection />
         </main>
-        <Footer />
+        <div data-dimmed-page>
+          <Footer />
+        </div>
       </div>
       {/* Spacer so the always-visible mobile dock never covers the footer */}
       <div className="h-14 md:hidden" />

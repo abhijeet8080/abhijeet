@@ -1,17 +1,21 @@
-import { SectionHeader } from "@/components/common";
-import { ContactCard } from "./_components/ContactCard";
+import { serif } from "@/app/fonts";
+import { cn } from "@/lib/utils";
+import { MailWindow } from "./_components/MailWindow";
+import { SocialApps } from "./_components/SocialApps";
 
-export const ContactSection = () => {
-  return (
-    <section
-      id="contact"
-      className="relative w-full select-none px-6 py-28 md:px-12 lg:px-20"
+export const ContactSection = () => (
+  <section
+    id="contact"
+    aria-labelledby="contact-heading"
+    className="relative z-10 flex w-full scroll-mt-7 flex-col justify-center px-4 py-16 sm:px-8 lg:min-h-screen lg:py-12"
+  >
+    <h2
+      id="contact-heading"
+      className={cn(serif.className, "on-wallpaper text-center text-5xl leading-none tracking-tight sm:text-6xl")}
     >
-      <div className="mx-auto w-full max-w-5xl flex flex-col gap-12">
-        <SectionHeader number="06" title="Contact" align="left" />
-
-        <ContactCard />
-      </div>
-    </section>
-  );
-};
+      Let’s talk
+    </h2>
+    <MailWindow />
+    <SocialApps />
+  </section>
+);

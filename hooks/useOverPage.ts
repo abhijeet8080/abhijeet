@@ -19,7 +19,7 @@ export const useOverPage = () =>
     () => false
   );
 
-/** Whether the dimmed part of the home page has reached the menu bar. */
+/** Whether the dark footer of the home page has reached the menu bar. */
 export const useOverDimmedPage = () =>
   useSyncExternalStore(
     subscribe,
