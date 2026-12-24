@@ -91,7 +91,8 @@ export const DesktopWallpaper = () => {
   };
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-50 overflow-hidden">
+    // As tall as the screen without the address bar, so it keeps its size when a phone hides that bar.
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 -z-50 h-lvh overflow-hidden">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={wallpaper.id}

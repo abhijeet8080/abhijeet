@@ -4,12 +4,15 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { serif } from "@/app/fonts";
 import { profile } from "@/constant";
+import { useFinePointer } from "@/hooks/useMediaQuery";
 import { RotatingTextHero } from "./_components/RotatingTextHero";
 import { DesktopProjects } from "@/components/os/DesktopProjects";
 import { ActionBtn } from "./_components/ActionBtn";
 
 export const HeroSection = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  // Phones scroll the page ahead of scripts, so moving the hero along makes it shake there.
+  const movesWithScroll = useFinePointer();
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"],
@@ -27,7 +30,7 @@ export const HeroSection = () => {
     >
       <DesktopProjects />
       <motion.main
-        style={{ opacity, scale, y }}
+        style={{ opacity, scale: movesWithScroll ? scale : 1, y: movesWithScroll ? y : 0 }}
         className="relative w-full min-h-screen flex flex-col items-center justify-center overflow-hidden"
       >
         {/* Hero Main Content */}

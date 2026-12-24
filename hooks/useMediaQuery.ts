@@ -18,3 +18,6 @@ export const useMediaQuery = (query: string) => {
     () => false
   );
 };
+
+/** Whether the main pointer is a mouse or trackpad; false on phones and on the server. */
+export const useFinePointer = () => useMediaQuery("(pointer: fine)");

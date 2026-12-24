@@ -1,8 +1,11 @@
 "use client";
 
-import { GlassLayer, type GlassOptics } from "@/components/liquid-glass/glass-layer";
+import { useEffect, useRef } from "react";
+import { GlassLayer, GlassStyles, type GlassOptics } from "@/components/liquid-glass/glass-layer";
 import { useAnimatedGraphics } from "@/hooks/useAnimatedGraphics";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useFinePointer, useMediaQuery } from "@/hooks/useMediaQuery";
+import { cn } from "@/lib/utils";
+import styles from "./GlassSlab.module.css";
 
 // One even piece of glass: its rim bends the page, and its tint and softness run
 // from edge to edge. Nothing is laid over it, or it stops looking like glass.
@@ -65,18 +68,53 @@ const GlassSlab = ({ tint, blur, optics, enabled = true, swell = false, live = t
   );
 };
 
-/** For windows, Spotlight, menus and cards. */
-export const PanelGlass = (props: Pick<GlassSlabProps, "enabled" | "live">) => (
-  <GlassSlab {...CLEAR} except={BEHIND_PANELS} {...props} />
-);
+/**
+ * The same clear glass in plain CSS, for touch screens. The browser moves it
+ * together with the page, where drawn glass is redrawn a moment after each
+ * scroll and so trembles on a phone. Its edge does not bend the wallpaper.
+ */
+const TouchGlass = ({ soft }: { soft: boolean }) => {
+  const ref = useRef<HTMLSpanElement>(null);
 
-export const BarGlass = () => <GlassSlab {...CLEAR} />;
+  // Hands the host over to the glass, as the drawn kind does once it is ready.
+  useEffect(() => {
+    const host = ref.current?.parentElement;
+    if (!host || window.matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
+    host.dataset.glassReady = "";
+    return () => {
+      delete host.dataset.glassReady;
+    };
+  }, []);
+
+  return (
+    <>
+      <GlassStyles />
+      <span ref={ref} aria-hidden className={cn(styles.touchGlass, soft && styles.soft)} />
+    </>
+  );
+};
+
+/** Drawn glass for a mouse, CSS glass for touch. */
+const DesktopGlass = ({ swell, soft = false }: { swell?: boolean; soft?: boolean }) =>
+  useFinePointer() ? <GlassSlab {...CLEAR} swell={swell} /> : <TouchGlass soft={soft} />;
+
+/**
+ * For windows, Spotlight, menus and cards. Always drawn, since CSS glass cannot
+ * hide the page's text behind a panel. On touch it does not follow the wallpaper.
+ */
+export const PanelGlass = ({ live = true, enabled }: Pick<GlassSlabProps, "enabled" | "live">) => {
+  const finePointer = useFinePointer();
+  return <GlassSlab {...CLEAR} except={BEHIND_PANELS} enabled={enabled} live={live && finePointer} />;
+};
+
+/** For the menu bar and the dock. Page text scrolls under them, so they soften it. */
+export const BarGlass = () => <DesktopGlass soft />;
 
 /** For cards that belong to the page and sit on the open wallpaper. */
-export const WidgetGlass = () => <GlassSlab {...CLEAR} />;
+export const WidgetGlass = () => <DesktopGlass />;
 
 /** For buttons on the wallpaper: the same glass, which swells under the pointer. */
-export const ButtonGlass = () => <GlassSlab {...CLEAR} swell />;
+export const ButtonGlass = () => <DesktopGlass swell />;
 
 /** Glass bends what is behind it, so it has to redraw when its element moves. */
 export const redrawGlass = (host: Element | null) =>
