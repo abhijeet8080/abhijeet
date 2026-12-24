@@ -16,12 +16,10 @@ import {
   Image as ImageIcon,
   Lock,
   RotateCw,
-  SunMoon,
 } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa6";
 import { toast } from "sonner";
 import { useWindowStore } from "@/store/windowStore";
-import { useToggleAppearance } from "@/hooks/useAppearance";
 import { useSystemStore } from "@/store/systemStore";
 import { useSectionNavigation } from "@/lib/navigation";
 import { playClick, playPop } from "@/lib/sounds";
@@ -62,7 +60,6 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
 
   const openWindow = useWindowStore((s) => s.openWindow);
   const lock = useSystemStore((s) => s.lock);
-  const toggleAppearance = useToggleAppearance();
 
   const items = useMemo<SpotItem[]>(
     () => [
@@ -131,14 +128,6 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
         run: () => openWindow("settings", "settings", "System Settings"),
       },
       {
-        id: "appearance",
-        name: "Switch Light / Dark Mode",
-        group: "Actions",
-        icon: SunMoon,
-        keywords: ["appearance", "theme"],
-        run: toggleAppearance,
-      },
-      {
         id: "lock",
         name: "Lock Screen",
         group: "Actions",
@@ -158,7 +147,7 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
         },
       },
     ],
-    [goSection, lock, openWindow, toggleAppearance]
+    [goSection, lock, openWindow]
   );
 
   const filtered = useMemo(() => {

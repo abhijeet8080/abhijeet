@@ -1,6 +1,6 @@
 .window {
   --window-rim: 12px;
-  --window-ink: #f4f4f6;
+  --window-ink: rgb(var(--wall-ink));
   --window-muted: #c6c8ce;
   --window-bg: rgb(30 31 34 / 93%);
   --window-sidebar: rgb(34 37 41 / 68%);
@@ -15,8 +15,6 @@
   --window-accent: color-mix(in srgb, var(--os-accent) 65%, white);
   --window-error: #ff6961;
   --window-shadow: rgb(0 0 0 / 34%);
-  --window-text-shadow: 0 0 2px rgb(0 0 0 / 50%), 0 1px 4px rgb(0 0 0 / 65%), 0 0 12px rgb(0 0 0 / 50%);
-  --window-icon-shadow: drop-shadow(0 0 1px rgb(0 0 0 / 50%)) drop-shadow(0 1px 3px rgb(0 0 0 / 45%));
   position: relative;
   isolation: isolate;
   border-radius: 28px;
@@ -32,8 +30,7 @@
   letter-spacing: normal;
 }
 
-:global([data-appearance="light"]) .window {
-  --window-ink: #1d1d1f;
+:global([data-wallpaper-ink="dark"]) .window {
   --window-muted: #3a3b41;
   --window-bg: rgb(255 255 255 / 95%);
   --window-sidebar: rgb(240 245 246 / 66%);
@@ -48,8 +45,6 @@
   --window-accent: color-mix(in srgb, var(--os-accent) 52%, black);
   --window-error: #c9271e;
   --window-shadow: rgb(0 0 0 / 22%);
-  --window-text-shadow: 0 0 2px white, 0 0 4px white, 0 0 8px white, 0 0 14px white;
-  --window-icon-shadow: drop-shadow(0 0 2px white) drop-shadow(0 0 4px white);
   color-scheme: light;
 }
 
@@ -57,7 +52,7 @@
   --window-bg: rgb(22 23 26 / 80%);
 }
 
-:global([data-appearance="light"]) .terminal {
+:global([data-wallpaper-ink="dark"]) .terminal {
   --window-bg: rgb(255 255 255 / 88%);
 }
 
@@ -69,7 +64,7 @@
     inset 0 0 0 0.5px var(--window-edge);
 }
 
-:global([data-appearance="light"]) .active {
+:global([data-wallpaper-ink="dark"]) .active {
   --window-shadow: rgb(0 0 0 / 36%);
 }
 
@@ -90,7 +85,7 @@
 .window[data-glass-ready] {
   --window-muted: var(--window-ink);
   font-weight: 500;
-  text-shadow: var(--window-text-shadow);
+  text-shadow: var(--wall-shadow-small);
 }
 
 /* Browsers reset the shadow on form controls. */
@@ -105,7 +100,7 @@
 
 .window[data-glass-ready] :is(.capsule svg, .row > svg) {
   color: var(--window-ink);
-  filter: var(--window-icon-shadow);
+  filter: var(--os-icon-shadow);
 }
 
 .window[data-glass-ready] .shadow {
@@ -203,7 +198,7 @@
 }
 
 /* The icons need more contrast on the tinted glass. */
-:global(:root:not([data-appearance="light"])) .row {
+:global(:root:not([data-wallpaper-ink="dark"])) .row {
   --window-blue: #5eb1ff;
 }
 
@@ -394,7 +389,7 @@
     backdrop-filter: none;
   }
 
-  :global([data-appearance="light"]) .window {
+  :global([data-wallpaper-ink="dark"]) .window {
     --window-bg: #fff;
   }
 }

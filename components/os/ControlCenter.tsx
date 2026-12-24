@@ -10,14 +10,13 @@ import {
   SkipForward,
   Wifi,
   Radio,
-  SunMoon,
 } from "lucide-react";
 import { useSystemStore } from "@/store/systemStore";
 import { useMusicStore } from "@/store/musicStore";
 import { PLAYLIST } from "@/constant/music";
 import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
 import { Icon } from "@/components/liquid-glass/controls/Icon";
-import { useAppearance, useToggleAppearance, useWallpaperAppearance } from "@/hooks/useAppearance";
+import { useWallpaperAppearance } from "@/hooks/useAppearance";
 import { useAccentStore } from "@/store/accentStore";
 import { GlassPanel } from "./GlassPanel";
 import { TrackCover } from "./NowPlaying";
@@ -214,8 +213,6 @@ export const ControlCenter = ({ open, onClose }: ControlCenterProps) => {
     setBrightness,
     setVolume,
   } = useSystemStore();
-  const appearance = useAppearance();
-  const toggleAppearance = useToggleAppearance();
 
   return (
     <AnimatePresence>
@@ -274,13 +271,6 @@ export const ControlCenter = ({ open, onClose }: ControlCenterProps) => {
                 onToggle={toggleFocus}
               />
             </div>
-            <ToggleCard
-              icon={SunMoon}
-              label="Dark Mode"
-              sublabel={appearance === "dark" ? "On" : "Off"}
-              active={appearance === "dark"}
-              onToggle={toggleAppearance}
-            />
 
             <div className="flex flex-col gap-2">
               <SliderRow

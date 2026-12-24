@@ -101,7 +101,7 @@
   --input: hsl(242 25% 4%);
   --ring: hsl(193 85% 66%);
   --os-accent: #0a84ff;
-  /* Menus and panels. The wallpaper shows through them, so their text is the name's color. */
+  /* Windows, menus and panels. The wallpaper shows through them, so their text is the name's color. */
   --os-ink: rgb(var(--wall-ink));
   --os-panel: rgb(28 28 32 / 85%);
   --os-icon-shadow: drop-shadow(0 0 1px rgb(0 0 0 / 50%)) drop-shadow(0 1px 3px rgb(0 0 0 / 45%));

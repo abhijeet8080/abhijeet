@@ -21,8 +21,8 @@ const SLAB: GlassOptics = {
 
 /** What floats above the desktop, and so is never seen through the glass. */
 const ABOVE = "[data-os-chrome]:not([data-on-desktop]), [data-sonner-toaster]";
-/** Panels hold text, so only the wallpaper shows through them, never the page's own text. */
-const BEHIND_PANELS = "[data-os-chrome], #app-content, [data-sonner-toaster]";
+/** Panels hold text, so only the wallpaper shows through them, never the text of the page or another window. */
+const BEHIND_PANELS = "[data-os-chrome], [data-app-window], #app-content, [data-sonner-toaster]";
 
 // Everything on the desktop is this same clear glass.
 const CLEAR = { tint: 0.12, blur: 2, optics: { ...SLAB, tintColor: "#ffffff" } };

@@ -273,7 +273,7 @@ button.controlTile:hover {
   --dock-ink: var(--wall-ink);
 }
 
-:global([data-appearance="light"]) .dock[data-over-window="true"] {
+:global([data-wallpaper-ink="dark"]) .dock[data-over-window="true"] {
   --dock-ink: 20 24 32;
 }
 

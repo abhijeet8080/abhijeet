@@ -1,12 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export type Appearance = "light" | "dark" | "auto";
-
 interface SystemState {
-  /** Look of windows, menus and panels; "auto" follows the wallpaper. */
-  appearance: Appearance;
-  setAppearance: (appearance: Appearance) => void;
   wifi: boolean;
   bluetooth: boolean;
   airdrop: boolean;
@@ -37,8 +32,6 @@ interface SystemState {
 export const useSystemStore = create<SystemState>()(
   persist(
     (set) => ({
-      appearance: "auto",
-      setAppearance: (appearance) => set({ appearance }),
       wifi: true,
       bluetooth: false,
       airdrop: false,
@@ -69,10 +62,8 @@ export const useSystemStore = create<SystemState>()(
     {
       name: "abhi-os:system",
       version: 2,
-      // Older versions could leave a visitor on Light or Dark without them choosing it for good.
-      migrate: (saved) => ({ ...(saved as SystemState), appearance: "auto" as const }),
+      migrate: (saved) => saved as SystemState,
       partialize: (state) => ({
-        appearance: state.appearance,
         wifi: state.wifi,
         bluetooth: state.bluetooth,
         airdrop: state.airdrop,
