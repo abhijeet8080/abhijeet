@@ -25,21 +25,9 @@ import { useOverPage } from "@/hooks/useOverPage";
 import { useSectionNavigation } from "@/lib/navigation";
 import { playClick } from "@/lib/sounds";
 import { profile } from "@/constant";
-import { selected_works, works } from "@/constant/projects";
 import { cn } from "@/lib/utils";
 import { BarGlass } from "./GlassSlab";
 import styles from "./DesktopChrome.module.css";
-
-const WALLPAPER_PATHS = [
-  "/",
-  "/projects",
-  ...[...selected_works, ...works].map(({ slug }) => `/projects/${slug}`),
-  "/resume",
-  "/about",
-  "/contact",
-  "/privacy",
-  "/blog",
-];
 
 type PanelKind = "none" | "control" | "notifications" | "music";
 
@@ -48,8 +36,6 @@ export const MenuBar = () => {
   const goSection = useSectionNavigation();
   const isHome = pathname === "/";
   const overPage = useOverPage(isHome);
-  // The other pages still darken the wallpaper, so there the bar stays white.
-  const onWallpaper = WALLPAPER_PATHS.includes(pathname);
 
   const [time, setTime] = useState("");
   const [timeShort, setTimeShort] = useState("");
@@ -335,8 +321,7 @@ export const MenuBar = () => {
       <motion.div
         ref={menuRef}
         data-os-chrome
-        data-over-wallpaper={onWallpaper && !overPage}
-        data-wall-ink={onWallpaper}
+        data-over-wallpaper={!overPage}
         initial={{ y: -30 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}

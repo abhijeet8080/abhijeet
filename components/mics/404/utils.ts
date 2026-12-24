@@ -4,12 +4,7 @@ export const formatTime = (totalSeconds: number): string => {
   return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
 };
 
-export const get404Url = (): string => {
-  if (typeof window !== "undefined") {
-    return `${window.location.origin}/`;
-  }
-  return "https://aarabii.me/";
-};
+const ESCAPED: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
 
 export const generateSVGTrophy = (
   moves: number,
@@ -21,8 +16,9 @@ export const generateSVGTrophy = (
     day: "numeric",
     year: "numeric",
   });
-  const pageUrl = get404Url();
-  const trimmedName = playerName?.trim();
+  const pageUrl = `${window.location.origin}/`;
+  // Upper case first, or it would change the escapes too.
+  const trimmedName = playerName?.trim().toUpperCase().replace(/[&<>]/g, (character) => ESCAPED[character]);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
     <defs>
@@ -73,7 +69,7 @@ export const generateSVGTrophy = (
       trimmedName
         ? `<g>
             <rect x="200" y="612" width="400" height="38" rx="19" fill="#f59e0b" fill-opacity="0.1" stroke="#f59e0b" stroke-opacity="0.4" stroke-width="1.5"/>
-            <text x="400" y="637" font-family="sans-serif" font-size="15" font-weight="bold" fill="#fbbf24" text-anchor="middle" letter-spacing="2">AWARDED TO: ${trimmedName.toUpperCase()}</text>
+            <text x="400" y="637" font-family="sans-serif" font-size="15" font-weight="bold" fill="#fbbf24" text-anchor="middle" letter-spacing="2">AWARDED TO: ${trimmedName}</text>
           </g>`
         : ""
     }
@@ -92,7 +88,7 @@ export const generateSVGTrophy = (
     <text x="540" y="${trimmedName ? 718 : 688}" font-family="sans-serif" font-size="13" fill="#a1a1aa" text-anchor="middle">TIME ELAPSED</text>
     <text x="540" y="${trimmedName ? 765 : 735}" font-family="sans-serif" font-size="36" font-weight="bold" fill="#34d399" text-anchor="middle">${formatTime(timeSeconds)}</text>
 
-    <!-- Footer Info with site URL https://aarabii.me/ -->
+    <!-- Footer Info with site URL -->
     <text x="400" y="870" font-family="sans-serif" font-size="16" font-weight="700" fill="#a1a1aa" text-anchor="middle">${pageUrl}</text>
     <text x="400" y="900" font-family="sans-serif" font-size="13" fill="#71717a" text-anchor="middle">Completed on ${formattedDate}</text>
   </svg>`;

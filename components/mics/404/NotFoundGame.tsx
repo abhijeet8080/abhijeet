@@ -1,175 +1,73 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
-import { FaHouse } from "react-icons/fa6";
-import { CardTile } from "./types";
-import { ICON_POOL } from "./constants";
-import { GoBackButton } from "./_components/GoBackButton";
-import { GameHeader } from "./_components/GameHeader";
-import { GameStats } from "./_components/GameStats";
-import { TileGrid } from "./_components/TileGrid";
-import { VictoryModal } from "./_components/VictoryModal";
+import { RotateCw } from "lucide-react";
+import { pill } from "@/components/common/pill";
+import { Widget } from "@/components/common/widget";
+import { cn } from "@/lib/utils";
+import { Tile } from "./_components/Tile";
+import { Trophy } from "./_components/Trophy";
+import { ANIMALS, DIGITS } from "./constants";
+import { useMemoryGame } from "./useMemoryGame";
+import { formatTime } from "./utils";
 
-export const NotFoundGame: React.FC = () => {
-  const router = useRouter();
+/** A memory game whose glass tiles spell 404 across the wallpaper. */
+export const NotFoundGame = () => {
+  const { deck, flipped, found, moves, seconds, won, flip, reset } = useMemoryGame();
 
-  // Game state
-  const [tiles, setTiles] = useState<CardTile[]>([]);
-  const [flippedIndices, setFlippedIndices] = useState<number[]>([]);
-  const [matchedIndices, setMatchedIndices] = useState<Set<number>>(new Set());
-  const [moves, setMoves] = useState<number>(0);
-  const [isChecking, setIsChecking] = useState<boolean>(false);
-  const [timeSeconds, setTimeSeconds] = useState<number>(0);
-  const [isGameActive, setIsGameActive] = useState<boolean>(false);
-  const [isCompleted, setIsCompleted] = useState<boolean>(false);
-
-  // Initialize or reset game
-  const initializeGame = useCallback(() => {
-    const cards: CardTile[] = [];
-    ICON_POOL.forEach((iconData) => {
-      cards.push({
-        instanceId: `${iconData.id}-1-${Math.random()}`,
-        pairId: iconData.id,
-        iconData,
-      });
-      cards.push({
-        instanceId: `${iconData.id}-2-${Math.random()}`,
-        pairId: iconData.id,
-        iconData,
-      });
-    });
-
-    // Fisher-Yates shuffle
-    for (let i = cards.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [cards[i], cards[j]] = [cards[j], cards[i]];
-    }
-
-    setTiles(cards);
-    setFlippedIndices([]);
-    setMatchedIndices(new Set());
-    setMoves(0);
-    setTimeSeconds(0);
-    setIsChecking(false);
-    setIsGameActive(false);
-    setIsCompleted(false);
-  }, []);
-
-  useEffect(() => {
-    initializeGame();
-  }, [initializeGame]);
-
-  // Timer effect
-  useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
-    if (isGameActive && !isCompleted) {
-      interval = setInterval(() => {
-        setTimeSeconds((prev) => prev + 1);
-      }, 1000);
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [isGameActive, isCompleted]);
-
-  // Tile click handler
-  const handleTileClick = (index: number) => {
-    if (isChecking || isCompleted) return;
-    if (matchedIndices.has(index) || flippedIndices.includes(index)) return;
-
-    if (!isGameActive) {
-      setIsGameActive(true);
-    }
-
-    if (flippedIndices.length === 0) {
-      setFlippedIndices([index]);
-    } else if (flippedIndices.length === 1) {
-      const firstIndex = flippedIndices[0];
-      const secondIndex = index;
-      setFlippedIndices([firstIndex, secondIndex]);
-      setMoves((prev) => prev + 1);
-      setIsChecking(true);
-
-      const firstCard = tiles[firstIndex];
-      const secondCard = tiles[secondIndex];
-
-      if (firstCard.pairId === secondCard.pairId) {
-        // Match found!
-        setTimeout(() => {
-          setMatchedIndices((prev) => {
-            const next = new Set(prev);
-            next.add(firstIndex);
-            next.add(secondIndex);
-            if (next.size === 20) {
-              setIsCompleted(true);
-              setIsGameActive(false);
-            }
-            return next;
-          });
-          setFlippedIndices([]);
-          setIsChecking(false);
-        }, 350);
-      } else {
-        // No match: flip back after delay
-        setTimeout(() => {
-          setFlippedIndices([]);
-          setIsChecking(false);
-        }, 800);
-      }
-    }
-  };
+  const stats = [
+    { label: "Moves", value: moves },
+    { label: "Time", value: formatTime(seconds) },
+    { label: "Pairs", value: `${found.length} / ${ANIMALS.length}` },
+  ];
 
   return (
-    <div className="flex w-full flex-col items-center text-foreground">
-      {/* Top row: back link + stats, matching the other pages' header rhythm */}
-      <div className="flex w-full items-center justify-between gap-4">
-        <GoBackButton />
-        <GameStats
-          moves={moves}
-          timeSeconds={timeSeconds}
-          matchedPairsCount={matchedIndices.size / 2}
-        />
+    <>
+      <div
+        role="group"
+        aria-label="404 memory game"
+        // The digits are 10.5 tiles wide with their gaps. The height keeps the whole page on one screen.
+        className="flex justify-center gap-[calc(var(--tile)*0.34)] [--tile:min(calc((100vw-2rem)/10.5),13.5vh,6.75rem)] sm:[--tile:min(calc((100vw-5rem)/10.5),13.5vh,6.75rem)]"
+      >
+        {DIGITS.map((digit, position) => (
+          <div key={position} className="grid grid-cols-[repeat(3,var(--tile))] gap-[calc(var(--tile)*0.13)]">
+            {digit.map((tile, cell) => {
+              if (tile === null) return <span key={cell} />;
+              const isFound = found.includes(deck[tile].name);
+              return (
+                <Tile
+                  key={cell}
+                  number={tile + 1}
+                  animal={deck[tile]}
+                  isUp={isFound || flipped.includes(tile)}
+                  isFound={isFound}
+                  onFlip={() => flip(tile)}
+                />
+              );
+            })}
+          </div>
+        ))}
       </div>
+      <p aria-live="polite" className="sr-only">
+        {flipped.map((tile) => deck[tile].name).join(", ")}
+      </p>
 
-      {/* Main Content Area */}
-      <main className="my-auto flex w-full max-w-4xl flex-col items-center justify-center py-12 text-center">
-        {/* Header Text */}
-        <GameHeader />
-
-        {/* 404 Tile Grid Mini Game Container */}
-        <TileGrid
-          tiles={tiles}
-          flippedIndices={flippedIndices}
-          matchedIndices={matchedIndices}
-          onTileClick={handleTileClick}
-          onReset={initializeGame}
-        />
-
-        {/* Bottom Home Page Button */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="mt-6 flex flex-wrap items-center justify-center gap-3"
-        >
-          <button
-            onClick={() => router.push("/")}
-            className="inline-flex items-center gap-2 rounded-lg border border-accent/40 bg-accent/15 px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent transition-colors hover:bg-accent/25 cursor-pointer"
-          >
-            <span>Home page</span>
-            <FaHouse className="size-3.5" />
+      <Widget className="mt-8 flex-row flex-wrap items-center justify-center gap-x-7 gap-y-2 px-5 py-3 sm:rounded-full sm:py-2.5 sm:pr-2.5 sm:pl-7">
+        <dl className="flex gap-5 whitespace-nowrap sm:gap-7">
+          {stats.map(({ label, value }) => (
+            <div key={label} className="flex items-baseline gap-1.5">
+              <dt className="font-semibold">{label}</dt>
+              <dd className="text-lg font-bold tabular-nums sm:text-xl">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="flex gap-2">
+          <button type="button" onClick={reset} className={cn(pill, "gap-2")}>
+            <RotateCw className="size-4" aria-hidden />
+            Shuffle & reset
           </button>
-          {isCompleted && (
-            <VictoryModal
-              moves={moves}
-              timeSeconds={timeSeconds}
-              onPlayAgain={initializeGame}
-            />
-          )}
-        </motion.div>
-      </main>
-    </div>
+          {won && <Trophy moves={moves} seconds={seconds} onPlayAgain={reset} />}
+        </div>
+      </Widget>
+    </>
   );
 };

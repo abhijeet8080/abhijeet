@@ -1,5 +1,6 @@
+/* The same color as the name. */
 .menuBar {
-  --menu-ink: 255 255 255;
+  --menu-ink: var(--wall-ink);
   isolation: isolate;
   color: rgb(var(--menu-ink));
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
@@ -9,19 +10,11 @@
 }
 
 .menuButton {
-  text-shadow: 0 1px 3px rgb(0 0 0 / 55%);
-}
-
-/* The same color as the name. Icons need the shadow as a filter. */
-.menuBar[data-wall-ink="true"] {
-  --menu-ink: var(--wall-ink);
-}
-
-.menuBar[data-wall-ink="true"] .menuButton {
   text-shadow: var(--wall-shadow);
 }
 
-.menuBar[data-wall-ink="true"] .menuButton > :is(svg, [aria-hidden]) {
+/* Icons need the shadow as a filter. */
+.menuButton > :is(svg, [aria-hidden]) {
   filter: drop-shadow(0 0 2px rgb(var(--wall-contrast) / 70%)) drop-shadow(0 1px 4px rgb(var(--wall-contrast) / 45%));
 }
 
@@ -347,7 +340,7 @@ button.controlTile:hover {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :global(:root) .menuBar[data-wall-ink] {
+  :global(:root) .menuBar {
     --menu-ink: 255 255 255;
   }
 
