@@ -21,7 +21,7 @@ import {
 import { FaGithub, FaLinkedin } from "react-icons/fa6";
 import { toast } from "sonner";
 import { useWindowStore } from "@/store/windowStore";
-import { useAppearance } from "@/hooks/useAppearance";
+import { useToggleAppearance } from "@/hooks/useAppearance";
 import { useSystemStore } from "@/store/systemStore";
 import { useSectionNavigation } from "@/lib/navigation";
 import { playClick, playPop } from "@/lib/sounds";
@@ -62,8 +62,7 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
 
   const openWindow = useWindowStore((s) => s.openWindow);
   const lock = useSystemStore((s) => s.lock);
-  const setAppearance = useSystemStore((s) => s.setAppearance);
-  const appearance = useAppearance();
+  const toggleAppearance = useToggleAppearance();
 
   const items = useMemo<SpotItem[]>(
     () => [
@@ -137,7 +136,7 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
         group: "Actions",
         icon: SunMoon,
         keywords: ["appearance", "theme"],
-        run: () => setAppearance(appearance === "dark" ? "light" : "dark"),
+        run: toggleAppearance,
       },
       {
         id: "lock",
@@ -159,7 +158,7 @@ export const SpotlightSearch = ({ open, onClose }: SpotlightSearchProps) => {
         },
       },
     ],
-    [appearance, goSection, lock, openWindow, setAppearance]
+    [goSection, lock, openWindow, toggleAppearance]
   );
 
   const filtered = useMemo(() => {

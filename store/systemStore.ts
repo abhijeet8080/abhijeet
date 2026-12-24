@@ -68,8 +68,8 @@ export const useSystemStore = create<SystemState>()(
     }),
     {
       name: "abhi-os:system",
-      version: 1,
-      // Before version 1 the text could not follow the wallpaper; now it does.
+      version: 2,
+      // Older versions could leave a visitor on Light or Dark without them choosing it for good.
       migrate: (saved) => ({ ...(saved as SystemState), appearance: "auto" as const }),
       partialize: (state) => ({
         appearance: state.appearance,

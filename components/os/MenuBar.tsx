@@ -21,7 +21,7 @@ import { NowPlaying, Equalizer } from "./NowPlaying";
 import { useMusicStore } from "@/store/musicStore";
 import { PROJECTS_WINDOW, useWindowStore } from "@/store/windowStore";
 import { useSystemStore } from "@/store/systemStore";
-import { useOverPage } from "@/hooks/useOverPage";
+import { useOverDimmedPage, useOverPage } from "@/hooks/useOverPage";
 import { useSectionNavigation } from "@/lib/navigation";
 import { playClick } from "@/lib/sounds";
 import { profile } from "@/constant";
@@ -35,6 +35,7 @@ export const MenuBar = () => {
   const pathname = usePathname();
   const goSection = useSectionNavigation();
   const overPage = useOverPage();
+  const overDimmedPage = useOverDimmedPage();
 
   const [time, setTime] = useState("");
   const [timeShort, setTimeShort] = useState("");
@@ -321,6 +322,7 @@ export const MenuBar = () => {
         ref={menuRef}
         data-os-chrome
         data-over-wallpaper={pathname === "/" && !overPage}
+        data-wall-ink={pathname === "/" && !overDimmedPage}
         initial={{ y: -30 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}

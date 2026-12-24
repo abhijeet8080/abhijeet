@@ -20,8 +20,13 @@ export default function Home() {
       <div className="relative flex min-h-screen flex-col">
         <main>
           <HeroSection />
-          <div className="relative z-10 bg-black/30 backdrop-blur-sm">
-            <AboutSection />
+          <AboutSection />
+          <div data-dimmed-page className="relative isolate z-10">
+            {/* Fades in, so the open wallpaper above does not end in a hard line */}
+            <div
+              aria-hidden
+              className="absolute inset-0 -z-10 bg-black/30 mask-[linear-gradient(transparent,black_7rem)] backdrop-blur-sm"
+            />
             <SkillsSection />
             <ExperienceSection />
             <WorkSection />

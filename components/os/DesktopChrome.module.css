@@ -13,15 +13,15 @@
 }
 
 /* The same color as the name. Icons need the shadow as a filter. */
-.menuBar[data-over-wallpaper="true"] {
+.menuBar[data-wall-ink="true"] {
   --menu-ink: var(--wall-ink);
 }
 
-.menuBar[data-over-wallpaper="true"] .menuButton {
+.menuBar[data-wall-ink="true"] .menuButton {
   text-shadow: var(--wall-shadow);
 }
 
-.menuBar[data-over-wallpaper="true"] .menuButton > :is(svg, [aria-hidden]) {
+.menuBar[data-wall-ink="true"] .menuButton > :is(svg, [aria-hidden]) {
   filter: drop-shadow(0 0 2px rgb(var(--wall-contrast) / 70%)) drop-shadow(0 1px 4px rgb(var(--wall-contrast) / 45%));
 }
 
@@ -224,6 +224,13 @@ button.controlTile:hover {
   text-shadow: var(--os-shadow);
 }
 
+/* White tiles would turn the clear glass milky. */
+:global([data-appearance="light"]) .slab[data-glass-ready] .slabPane.controlPane {
+  --tile-edge: rgb(255 255 255 / 40%);
+  --tile-top: rgb(255 255 255 / 20%);
+  --tile-bottom: rgb(255 255 255 / 10%);
+}
+
 /* Browsers reset the shadow on form controls. */
 .slab[data-glass-ready] .slabPane :is(button, input) {
   text-shadow: inherit;
@@ -340,7 +347,7 @@ button.controlTile:hover {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :global(:root) .menuBar[data-over-wallpaper] {
+  :global(:root) .menuBar[data-wall-ink] {
     --menu-ink: 255 255 255;
   }
 

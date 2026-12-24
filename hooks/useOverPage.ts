@@ -11,10 +11,21 @@ const subscribe = (onChange: () => void) => {
   };
 };
 
-/** Whether the page's sections, and not the open wallpaper, fill the screen. */
+/** Whether the page's sections, and not the hero, fill the screen. */
 export const useOverPage = () =>
   useSyncExternalStore(
     subscribe,
     () => window.scrollY > window.innerHeight / 2,
+    () => false
+  );
+
+/** Whether the dimmed part of the home page has reached the menu bar. */
+export const useOverDimmedPage = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => {
+      const dimmed = document.querySelector("[data-dimmed-page]");
+      return !!dimmed && dimmed.getBoundingClientRect().top < 0;
+    },
     () => false
   );

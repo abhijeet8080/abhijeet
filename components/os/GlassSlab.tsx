@@ -5,8 +5,6 @@ import { useAnimatedGraphics } from "@/hooks/useAnimatedGraphics";
 import { useAppearance } from "@/hooks/useAppearance";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useOverPage } from "@/hooks/useOverPage";
-import { getWallpaper } from "@/constant/wallpapers";
-import { useWallpaperStore } from "@/store/wallpaperStore";
 
 // One even piece of glass: its rim bends the page, and its tint and softness run
 // from edge to edge. Nothing is laid over it, or it stops looking like glass.
@@ -31,8 +29,7 @@ const BEHIND_PANELS = "[data-os-chrome], [data-hero-content], [data-sonner-toast
 // Everything on the desktop is this same clear glass.
 const CLEAR = { tint: 0.12, blur: 2, optics: { ...SLAB, tintColor: "#ffffff" } };
 
-// Panels need cover once page text is behind them, or when the chosen appearance
-// goes against the wallpaper: their text would not read on clear glass.
+// Panels need cover once page text is behind them. Over the hero they are always clear.
 const COVERED = {
   dark: { tint: 0.5, optics: { ...SLAB, tintColor: "#16181c" } },
   light: { tint: 0.58, optics: { ...SLAB, tintColor: "#ffffff" } },
@@ -82,14 +79,14 @@ export const PanelGlass = ({
   ...props
 }: Pick<GlassSlabProps, "enabled" | "live"> & { large?: boolean }) => {
   const appearance = useAppearance();
-  const darkText = useWallpaperStore((s) => getWallpaper(s.currentId).darkText);
-  const suitsWallpaper = (appearance === "light") === darkText;
-  const glass =
-    useOverPage() || !suitsWallpaper ? { ...COVERED[appearance], blur: large ? 13 : 3 } : CLEAR;
+  const glass = useOverPage() ? { ...COVERED[appearance], blur: large ? 13 : 3 } : CLEAR;
   return <GlassSlab {...glass} except={BEHIND_PANELS} {...props} />;
 };
 
 export const BarGlass = () => <GlassSlab {...CLEAR} />;
+
+/** For cards that belong to the page and sit on the open wallpaper. */
+export const WidgetGlass = () => <GlassSlab {...CLEAR} />;
 
 /** For buttons on the wallpaper: the same glass, which swells under the pointer. */
 export const ButtonGlass = () => <GlassSlab {...CLEAR} swell />;

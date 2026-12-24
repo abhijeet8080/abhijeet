@@ -17,7 +17,7 @@ import { useMusicStore } from "@/store/musicStore";
 import { PLAYLIST } from "@/constant/music";
 import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
 import { Icon } from "@/components/liquid-glass/controls/Icon";
-import { useAppearance } from "@/hooks/useAppearance";
+import { useAppearance, useToggleAppearance } from "@/hooks/useAppearance";
 import { useAccentStore } from "@/store/accentStore";
 import { GlassPanel } from "./GlassPanel";
 import { TrackCover } from "./NowPlaying";
@@ -213,9 +213,9 @@ export const ControlCenter = ({ open, onClose }: ControlCenterProps) => {
     toggleFocus,
     setBrightness,
     setVolume,
-    setAppearance,
   } = useSystemStore();
   const appearance = useAppearance();
+  const toggleAppearance = useToggleAppearance();
 
   return (
     <AnimatePresence>
@@ -279,7 +279,7 @@ export const ControlCenter = ({ open, onClose }: ControlCenterProps) => {
               label="Dark Mode"
               sublabel={appearance === "dark" ? "On" : "Off"}
               active={appearance === "dark"}
-              onToggle={() => setAppearance(appearance === "dark" ? "light" : "dark")}
+              onToggle={toggleAppearance}
             />
 
             <div className="flex flex-col gap-2">

@@ -1,6 +1,10 @@
+import { useCallback } from "react";
 import { getWallpaper } from "@/constant/wallpapers";
 import { useSystemStore } from "@/store/systemStore";
 import { useWallpaperStore } from "@/store/wallpaperStore";
+
+const useWallpaperAppearance = () =>
+  useWallpaperStore((s) => (getWallpaper(s.currentId).darkText ? "light" : "dark"));
 
 /**
  * The appearance in effect. "auto" follows the wallpaper by the same rule as the
@@ -8,7 +12,17 @@ import { useWallpaperStore } from "@/store/wallpaperStore";
  */
 export const useAppearance = (): "light" | "dark" => {
   const appearance = useSystemStore((s) => s.appearance);
-  const darkText = useWallpaperStore((s) => getWallpaper(s.currentId).darkText);
-  if (appearance !== "auto") return appearance;
-  return darkText ? "light" : "dark";
+  const fromWallpaper = useWallpaperAppearance();
+  return appearance === "auto" ? fromWallpaper : appearance;
+};
+
+/** Switches between light and dark. Back at the wallpaper's own, it follows the wallpaper again. */
+export const useToggleAppearance = () => {
+  const setAppearance = useSystemStore((s) => s.setAppearance);
+  const fromWallpaper = useWallpaperAppearance();
+  const next = useAppearance() === "dark" ? "light" : "dark";
+  return useCallback(
+    () => setAppearance(next === fromWallpaper ? "auto" : next),
+    [fromWallpaper, next, setAppearance]
+  );
 };

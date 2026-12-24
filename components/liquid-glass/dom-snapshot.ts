@@ -662,8 +662,10 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
   const originX = origin.left
   const originY = origin.top
   const deferred: { element: Element; opacity: number }[] = []
+  // While the wallpaper's mirror image is painted, all of it is in reach (see `mirrorPast`).
+  let mirrored = false
   const intersects = (rect: DOMRect) =>
-    !region || (rect.right > region.left && rect.left < region.right && rect.bottom > region.top && rect.top < region.bottom)
+    !region || mirrored || (rect.right > region.left && rect.left < region.right && rect.bottom > region.top && rect.top < region.bottom)
   const lang = localeOf(document.documentElement.lang)
   const range = document.createRange()
 
@@ -678,6 +680,10 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       // wallpaper) lies beneath the page, so it is painted in place and not over everything.
       if (Number(style.zIndex) < 0) {
         if (found) found.touched = true
+        // It also ends at the edge of the window, and glass that hangs over that edge would bend
+        // plain black into view: it goes on past the top and bottom as its own mirror image.
+        if (region && region.bottom > innerHeight) mirrorPast(innerHeight, element, parentOpacity, style)
+        if (region && region.top < 0) mirrorPast(0, element, parentOpacity, style)
       } else {
         deferred.push({ element, opacity: parentOpacity })
         return
@@ -746,6 +752,25 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       paintBox(element, style, rect, box, opacity, drawChildren)
     } finally {
       if (shape) ctx.restore()
+    }
+  }
+  const mirrorPast = (edge: number, element: Element, opacity: number, style: CSSStyleDeclaration) => {
+    // Glass further away than the window is tall shows nothing on screen.
+    if (!region || region.top >= innerHeight * 2 || region.bottom <= -innerHeight) return
+    const { left, right, top, bottom } = region
+    ctx.save()
+    ctx.beginPath()
+    if (edge) ctx.rect(left - originX, edge - originY, right - left, bottom - edge)
+    else ctx.rect(left - originX, top - originY, right - left, -top)
+    ctx.clip()
+    ctx.translate(0, 2 * (edge - originY))
+    ctx.scale(1, -1)
+    mirrored = true
+    try {
+      walk(element, opacity, true, style)
+    } finally {
+      mirrored = false
+      ctx.restore()
     }
   }
   const paintBox = (element: Element, style: CSSStyleDeclaration, rect: DOMRect, box: Box, opacity: number, drawChildren: () => void) => {

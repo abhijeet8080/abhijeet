@@ -1,90 +1,24 @@
-"use client";
+import { EducationWidget } from "./_components/EducationWidget";
+import { GithubWidget } from "./_components/GithubWidget";
+import { PhotoWidget } from "./_components/PhotoWidget";
+import { QuoteWidget } from "./_components/QuoteWidget";
+import { StoryWidget } from "./_components/StoryWidget";
+import { TimeWidget } from "./_components/TimeWidget";
 
-import { useState, useRef } from "react";
-import { useScroll, useMotionValueEvent } from "motion/react";
-import { profile } from "@/constant";
-import { SectionHeader } from "@/components/common";
-import { scrollToY } from "@/lib/navigation";
-
-import { StatementCard, type SlideItem } from "./_components/StatementCard";
-import { OriginCard } from "./_components/OriginCard";
-import { EducationSlide } from "./_components/EducationSlide";
-import { CodingStatsSlide } from "./_components/CodingStatsSlide";
-import { QuoteSlide } from "./_components/QuoteSlide";
-
-const PINNED_LAYOUT = "(min-width: 768px) and (min-height: 720px)";
-
-const DEFAULT_SLIDES: SlideItem[] = [
-  profile.about[0],
-  <EducationSlide key="edu" />,
-  <CodingStatsSlide key="stats" />,
-  <QuoteSlide key="quote" quote={profile.quote} />,
-];
-
-interface AboutSectionProps {
-  slides?: SlideItem[];
-  imageSrc?: string | string[];
-}
-
-export const AboutSection = ({
-  slides,
-  imageSrc = "/images/me.jpg",
-}: AboutSectionProps) => {
-  const containerRef = useRef<HTMLElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const items = slides?.length ? slides : DEFAULT_SLIDES;
-  const totalItems = items.length;
-  const selectedIndex = Math.min(activeIndex, totalItems - 1);
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
-  });
-
-  useMotionValueEvent(scrollYProgress, "change", (progress) => {
-    if (!window.matchMedia(PINNED_LAYOUT).matches) return;
-    const index = Math.floor(progress * totalItems);
-    setActiveIndex(Math.max(0, Math.min(index, totalItems - 1)));
-  });
-
-  const handleSelectIndex = (index: number) => {
-    if (index < 0 || index >= totalItems) return;
-    setActiveIndex(index);
-
-    const container = containerRef.current;
-    if (!container || !window.matchMedia(PINNED_LAYOUT).matches) return;
-
-    const rect = container.getBoundingClientRect();
-    const start = window.scrollY + rect.top;
-    const distance = Math.max(0, rect.height - window.innerHeight);
-    // Land inside the chosen slide's range so scroll updates agree with the selection.
-    const progress = index === 0 ? 0 : (index + 0.5) / totalItems;
-    scrollToY(start + progress * distance, 0);
-  };
-
-  return (
-    <section
-      id="about"
-      ref={containerRef}
-      className="relative w-full scroll-mt-7 [@media(min-width:768px)_and_(min-height:720px)]:h-[220vh]"
-    >
-      <div className="w-full px-6 py-12 md:px-12 lg:px-20 [@media(min-width:768px)_and_(min-height:720px)]:sticky [@media(min-width:768px)_and_(min-height:720px)]:top-20">
-        <div className="mx-auto w-full max-w-5xl">
-          <SectionHeader number="02" title="About" align="left" />
-          <div className="grid grid-cols-1 items-stretch gap-6 sm:gap-8 md:grid-cols-3">
-            <StatementCard
-              slides={items}
-              activeIndex={selectedIndex}
-              onSelectIndex={handleSelectIndex}
-            />
-            <OriginCard
-              imageSrc={imageSrc}
-              activeIndex={selectedIndex}
-              onSelectIndex={handleSelectIndex}
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
+/** Widgets laid out on the open wallpaper, as they are on a Mac's desktop. */
+export const AboutSection = () => (
+  <section
+    id="about"
+    aria-labelledby="about-heading"
+    className="relative z-10 flex w-full scroll-mt-7 items-center px-4 py-16 sm:px-8 lg:min-h-screen lg:py-20"
+  >
+    <div className="mx-auto grid w-full max-w-2xl grid-flow-row-dense auto-rows-[minmax(11rem,auto)] grid-cols-2 gap-3 sm:gap-4 lg:max-w-5xl lg:auto-rows-[minmax(12rem,auto)] lg:grid-cols-4">
+      <PhotoWidget className="row-span-2" />
+      <StoryWidget className="col-span-2 lg:row-span-2" />
+      <TimeWidget />
+      <GithubWidget />
+      <QuoteWidget className="col-span-2" />
+      <EducationWidget className="col-span-2" />
+    </div>
+  </section>
+);
