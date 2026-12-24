@@ -7,7 +7,7 @@ import { profile } from "@/constant";
 
 export const metadata: Metadata = constructMetadata(PAGE_SEO.privacy);
 
-const LAST_UPDATED = "2026-10-18";
+const LAST_UPDATED = "2026-12-24";
 
 export default function PrivacyPage() {
   const jsonLd = generateBreadcrumbJsonLd([
@@ -46,7 +46,11 @@ export default function PrivacyPage() {
         <p>
           When configured, PostHog receives page views, section views,
           public link and button clicks, contact-form completion events,
-          and performance measurements. IP-based location is approximate
+          performance measurements, and errors that break the page. Error
+          reports hold the error message, where in the site&apos;s code it
+          happened, and the page address; email addresses, long numbers,
+          quoted text, and link parameters are removed from them first.
+          IP-based location is approximate
           and can be affected by VPNs. PostHog processes network information
           to derive country and city; we do not request your device location
           or identify you by name. Form values and terminal input are

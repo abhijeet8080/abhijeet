@@ -3,7 +3,9 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
-import { analyticsAllowed, initializeAnalytics, track } from "@/lib/analytics";
+import { analyticsAllowed, initializeAnalytics, track, watchErrors } from "@/lib/analytics";
+
+if (typeof window !== "undefined") watchErrors();
 
 const SECTIONS = ["hero", "about", "skills", "experience", "work", "contact"];
 const reportVitals: Parameters<typeof useReportWebVitals>[0] = (metric) => {

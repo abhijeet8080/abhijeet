@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { analyticsAllowed, safeAnalyticsUrl, track } from "./analytics";
+import { analyticsAllowed, isLocalHost, safeAnalyticsUrl, track } from "./analytics";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -35,5 +35,14 @@ describe("analytics privacy", () => {
     vi.stubGlobal("navigator", {});
     vi.stubGlobal("localStorage", { getItem: () => { throw new Error("blocked"); } });
     expect(analyticsAllowed()).toBe(false);
+  });
+
+  it("tells local addresses from public ones", () => {
+    for (const host of ["localhost", "127.0.0.1", "[::1]", "192.168.1.20", "10.0.0.4", "172.20.0.2", "my-mac.local"]) {
+      expect(isLocalHost(host), host).toBe(true);
+    }
+    for (const host of ["abhijeetkadam.in", "abhijeet-ochre.vercel.app", "172.40.0.1", "10.example.com", "localhost.example.com"]) {
+      expect(isLocalHost(host), host).toBe(false);
+    }
   });
 });

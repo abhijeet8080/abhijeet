@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const sdk = vi.hoisted(() => ({
-  init: vi.fn(), capture: vi.fn(), opt_out_capturing: vi.fn(),
+  init: vi.fn(), capture: vi.fn(), captureException: vi.fn(), opt_out_capturing: vi.fn(),
   opt_in_capturing: vi.fn(), reset: vi.fn(),
 }));
 vi.mock("posthog-js", () => ({ default: sdk }));
@@ -12,7 +12,7 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "phc_test_public_token");
   vi.stubGlobal("navigator", {});
   vi.stubGlobal("window", {
-    location: { origin: "https://portfolio.example", pathname: "/projects" },
+    location: { origin: "https://portfolio.example", hostname: "portfolio.example", pathname: "/projects" },
     dispatchEvent: vi.fn(),
   });
   let disabled = "false";
@@ -58,10 +58,13 @@ describe("analytics initialization", () => {
     const event = { properties: {
       $current_url: "https://portfolio.example/contact?email=private#secret",
       $referrer: "https://search.example/private?query=secret",
+      $session_entry_url: "https://portfolio.example/about?email=private#secret",
+      $session_entry_referrer: "https://search.example/private?query=secret",
       $set: { email: "private" }, $set_once: { private: "value" },
     } };
     expect(config.before_send(event).properties).toEqual({
       $current_url: "https://portfolio.example/contact", $referrer: "https://search.example",
+      $session_entry_url: "https://portfolio.example/about", $session_entry_referrer: "https://search.example",
     });
     analytics.setAnalyticsDisabled(true);
     expect(config.before_send(event)).toBeNull();
@@ -73,5 +76,36 @@ describe("analytics initialization", () => {
     await analytics.initializeAnalytics();
     sdk.capture.mockImplementationOnce(() => { throw new Error("network unavailable"); });
     expect(() => analytics.track("contact_submit_succeeded")).not.toThrow();
+  });
+
+  it("keeps errors from before the SDK loads, and stops after ten", async () => {
+    const analytics = await import("./analytics");
+    const early = new Error("early");
+    analytics.trackError(early);
+    expect(sdk.captureException).not.toHaveBeenCalled();
+    await analytics.initializeAnalytics();
+    expect(sdk.captureException).toHaveBeenCalledWith(early, { path: "/projects" });
+    for (let i = 0; i < 20; i++) analytics.trackError(new Error("again"));
+    expect(sdk.captureException).toHaveBeenCalledTimes(10);
+  });
+
+  it("scrubs errors before sending", async () => {
+    const analytics = await import("./analytics");
+    await analytics.initializeAnalytics();
+    const { before_send } = sdk.init.mock.calls[0][1];
+    const { properties } = before_send({ event: "$exception", properties: {
+      $exception_list: [{ type: "Error", value: "No user me@example.com" }], $exception_steps: ["typed"],
+    } });
+    expect(properties.$exception_list[0].value).toBe("No user [email]");
+    expect(properties).not.toHaveProperty("$exception_steps");
+  });
+
+  it("sends nothing from local visits", async () => {
+    window.location.hostname = "localhost";
+    const analytics = await import("./analytics");
+    analytics.track("$pageview");
+    analytics.trackError(new Error("local"));
+    await analytics.initializeAnalytics();
+    expect(sdk.init).not.toHaveBeenCalled();
   });
 });
