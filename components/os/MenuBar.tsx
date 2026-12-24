@@ -30,7 +30,12 @@ import { cn } from "@/lib/utils";
 import { BarGlass } from "./GlassSlab";
 import styles from "./DesktopChrome.module.css";
 
-const PROJECT_PATHS = ["/projects", ...[...selected_works, ...works].map(({ slug }) => `/projects/${slug}`)];
+const WALLPAPER_PATHS = [
+  "/",
+  "/projects",
+  ...[...selected_works, ...works].map(({ slug }) => `/projects/${slug}`),
+  "/resume",
+];
 
 type PanelKind = "none" | "control" | "notifications" | "music";
 
@@ -40,7 +45,7 @@ export const MenuBar = () => {
   const isHome = pathname === "/";
   const overPage = useOverPage(isHome);
   // The other pages still darken the wallpaper, so there the bar stays white.
-  const onWallpaper = isHome || PROJECT_PATHS.includes(pathname);
+  const onWallpaper = WALLPAPER_PATHS.includes(pathname);
 
   const [time, setTime] = useState("");
   const [timeShort, setTimeShort] = useState("");
