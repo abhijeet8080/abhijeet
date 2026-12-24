@@ -18,14 +18,3 @@ export const useOverPage = () =>
     () => window.scrollY > window.innerHeight / 2,
     () => false
   );
-
-/** Whether the dark footer of the home page has reached the menu bar. */
-export const useOverDimmedPage = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => {
-      const dimmed = document.querySelector("[data-dimmed-page]");
-      return !!dimmed && dimmed.getBoundingClientRect().top < 0;
-    },
-    () => false
-  );

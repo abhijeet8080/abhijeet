@@ -26,9 +26,7 @@ export default function Home() {
           <WorkSection />
           <ContactSection />
         </main>
-        <div data-dimmed-page>
-          <Footer />
-        </div>
+        <Footer />
       </div>
       {/* Spacer so the always-visible mobile dock never covers the footer */}
       <div className="h-14 md:hidden" />
