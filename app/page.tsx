@@ -22,13 +22,13 @@ export default function Home() {
           <HeroSection />
           <AboutSection />
           <SkillsSection />
+          <ExperienceSection />
           <div data-dimmed-page className="relative isolate z-10">
             {/* Fades in, so the open wallpaper above does not end in a hard line */}
             <div
               aria-hidden
               className="absolute inset-0 -z-10 bg-black/30 mask-[linear-gradient(transparent,black_7rem)] backdrop-blur-sm"
             />
-            <ExperienceSection />
             <WorkSection />
             <ContactSection />
           </div>

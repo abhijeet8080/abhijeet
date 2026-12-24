@@ -1,10 +1,11 @@
-import type { IconType } from "react-icons";
+import type { AppMark } from "@/components/common/app-tile";
 
 import {
   FaDocker,
   FaGitAlt,
   FaGithub,
   FaJava,
+  FaMicrosoft,
   FaNodeJs,
   FaReact,
 } from "react-icons/fa6";
@@ -37,14 +38,8 @@ import {
 } from "react-icons/tb";
 import { VscAzure } from "react-icons/vsc";
 
-interface Skill {
+export interface Skill extends AppMark {
   title: string;
-  /** A logo, or the letters that are the logo. */
-  mark: IconType | string;
-  /** Colour of the icon's tile. */
-  tile: string;
-  /** Colour of the mark. White if left out. */
-  ink?: string;
 }
 
 interface SkillGroup {
@@ -104,3 +99,15 @@ export const skillsData: SkillGroup[] = [
     ],
   },
 ];
+
+/** Used at work, but not listed as a skill. */
+const otherTools: Skill[] = [
+  { title: "Microsoft Graph API", mark: FaMicrosoft, tile: "#0F6CBD" },
+];
+
+const icons = new Map(
+  [...skillsData.flatMap((group) => group.data), ...otherTools].map((skill) => [skill.title, skill])
+);
+
+/** The icon for a tool, if there is one. */
+export const findToolIcon = (title: string): AppMark | undefined => icons.get(title);

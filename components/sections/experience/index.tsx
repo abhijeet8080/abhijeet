@@ -1,20 +1,22 @@
-"use client";
-
-import { SectionHeader } from "@/components/common";
+import { serif } from "@/app/fonts";
 import { experience } from "@/constant";
-import { ExperienceList } from "./_components/ExperienceList";
+import { cn } from "@/lib/utils";
+import { ExperienceWindow } from "./_components/ExperienceWindow";
 
-export const ExperienceSection = () => {
-  return (
-    <section
-      id="experience"
-      className="relative w-full select-none px-6 py-28 md:px-12 lg:px-20 overflow-hidden"
+const [latest] = experience;
+
+export const ExperienceSection = () => (
+  <section
+    id="experience"
+    aria-labelledby="experience-heading"
+    className="relative z-10 flex w-full scroll-mt-7 flex-col justify-center px-4 py-16 sm:px-8 lg:min-h-screen lg:py-20"
+  >
+    <h2
+      id="experience-heading"
+      className={cn(serif.className, "on-wallpaper text-center text-5xl leading-none tracking-tight text-balance sm:text-6xl")}
     >
-      <div className="mx-auto w-full max-w-5xl relative">
-        <SectionHeader number="04" title="Experience" align="left" />
-
-        <ExperienceList items={experience} />
-      </div>
-    </section>
-  );
-};
+      {latest.current ? "Now at" : "Last at"} {latest.company}
+    </h2>
+    <ExperienceWindow />
+  </section>
+);

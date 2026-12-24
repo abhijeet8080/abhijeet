@@ -24,7 +24,7 @@ const experienceDateRange = (item: Experience) =>
 const renderExperienceSection = (): string =>
   experience
     .map((item) => {
-      const bullets = item.description.map((line) => `- ${line}`).join("\n");
+      const bullets = item.achievements.map(({ detail }) => `- ${detail}`).join("\n");
       return `### ${item.role} — ${item.company} (${experienceDateRange(item)})\n\n${bullets}\n\nTechnologies: ${item.technologies.join(", ")}.`;
     })
     .join("\n\n");

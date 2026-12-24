@@ -121,7 +121,7 @@ export const TerminalWindow = () => {
         experience.forEach((job) => {
           print([
             `${job.role} @ ${job.company} (${job.startDate.mm} ${job.startDate.yyyy} — ${job.current ? "Present" : `${job.endDate.mm} ${job.endDate.yyyy}`})`,
-            ...job.description.map((d) => `  • ${d}`),
+            ...job.achievements.map(({ detail }) => `  • ${detail}`),
           ]);
         });
         break;
