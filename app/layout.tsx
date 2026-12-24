@@ -17,6 +17,7 @@ import {
   generateSiteNavigationJsonLd,
   generateOrganizationJsonLd,
 } from "@/lib/seo";
+import { firstWallpaperScript } from "@/lib/firstWallpaper";
 import { SITE_SEO } from "@/constant/seo";
 
 export const metadata: Metadata = constructMetadata({
@@ -40,6 +41,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // The script below sets the wallpaper on this element before React starts.
+      suppressHydrationWarning
       className={cn(
         "h-full",
         "antialiased",
@@ -51,6 +54,7 @@ export default function RootLayout({
       )}
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: firstWallpaperScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
