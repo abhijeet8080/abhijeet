@@ -1,30 +1,24 @@
-import { SectionHeader } from "@/components/common";
+import { serif } from "@/app/fonts";
 import { selected_works } from "@/constant";
-import { WorkCard } from "./_components/WorkCard";
+import { cn } from "@/lib/utils";
+import { ProjectCard } from "./_components/ProjectCard";
 
-export const WorkSection = () => {
-  return (
-    <section
-      id="work"
-      className="relative w-full select-none px-6 py-28 md:px-12 lg:px-20"
+export const WorkSection = () => (
+  <section
+    id="work"
+    aria-labelledby="work-heading"
+    className="relative z-10 flex w-full scroll-mt-7 flex-col justify-center px-4 py-16 sm:px-8 lg:min-h-screen lg:py-10"
+  >
+    <h2
+      id="work-heading"
+      className={cn(serif.className, "on-wallpaper text-center text-5xl leading-none tracking-tight sm:text-6xl")}
     >
-      <div className="mx-auto w-full max-w-5xl">
-        <SectionHeader number="05" title="Work" align="right" />
-
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-stretch">
-          {selected_works.map((project, index) => (
-            <WorkCard
-              key={project.name}
-              index={index}
-              name={project.name}
-              description={project.description}
-              technologies={project.technologies}
-              links={project.links}
-              slug={project.slug}
-            />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
+      Things I built
+    </h2>
+    <div className="mx-auto mt-8 grid w-full max-w-2xl grid-cols-1 gap-3 sm:gap-4 lg:max-w-5xl lg:auto-rows-fr lg:grid-cols-2">
+      {selected_works.map((project) => (
+        <ProjectCard key={project.slug} {...project} />
+      ))}
+    </div>
+  </section>
+);

@@ -1,9 +1,9 @@
-import type { IconType } from "react-icons";
+import type { ComponentType } from "react";
 import { cn } from "@/lib/utils";
 
 export interface AppMark {
   /** A logo, or the letters that are the logo. */
-  mark: IconType | string;
+  mark: ComponentType<{ className?: string }> | string;
   /** Colour of the icon's tile. */
   tile: string;
   /** Colour of the mark. White if left out. */
