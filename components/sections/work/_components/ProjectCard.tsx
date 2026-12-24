@@ -5,7 +5,7 @@ import { AppTile } from "@/components/common/app-tile";
 import { Widget } from "@/components/common/widget";
 import type { Project } from "@/constant/projects";
 import { cn } from "@/lib/utils";
-import { demos } from "./demos";
+import { demos } from "@/components/common/project-demo";
 
 const link =
   "inline-flex items-center gap-0.5 rounded-md py-1 text-sm font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-current";

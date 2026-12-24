@@ -11,10 +11,10 @@ const subscribe = (onChange: () => void) => {
   };
 };
 
-/** Whether the page's sections, and not the hero, fill the screen. */
-export const useOverPage = () =>
+/** Whether the page has scrolled up under the menu bar. The hero leaves room for half a screen. */
+export const useOverPage = (hasHero: boolean) =>
   useSyncExternalStore(
     subscribe,
-    () => window.scrollY > window.innerHeight / 2,
+    () => window.scrollY > (hasHero ? window.innerHeight / 2 : 16),
     () => false
   );

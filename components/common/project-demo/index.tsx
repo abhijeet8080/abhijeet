@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowRight, BookOpen, Braces, Mic, Phone } from "lucide-react";
+import { ArrowRight, BookOpen, Braces, Bug, Mic, Phone } from "lucide-react";
 import type { AppMark } from "@/components/common/app-tile";
 import { cn } from "@/lib/utils";
 
@@ -74,6 +74,16 @@ export const demos: Record<string, ProjectDemo> = {
         <Bubble>
           An answer that opens its source <span className="underline underline-offset-2">1</span>
         </Bubble>
+      </div>
+    ),
+  },
+  bugbot: {
+    icon: { mark: Bug, tile: "#C2417F" },
+    summary: "Reviews your pull requests and leaves comments on the lines that need them.",
+    example: (
+      <div className="flex flex-col gap-2">
+        <Bubble className="font-mono">if (retries = 3) return;</Bubble>
+        <Bubble className="self-end">This sets retries. Did you mean ===?</Bubble>
       </div>
     ),
   },
