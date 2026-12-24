@@ -25,16 +25,18 @@ const SLAB: GlassOptics = {
 
 /** What floats above the desktop, and so is never seen through the glass. */
 const ABOVE = "[data-os-chrome]:not([data-on-desktop]), [data-sonner-toaster]";
+/** Panels hold text, so only the wallpaper shows through them, not the desktop's own text. */
+const BEHIND_PANELS = "[data-os-chrome], [data-hero-content], [data-sonner-toaster]";
 
-// Text sits on these, so the tint is only as strong as reading needs: light over
-// the wallpaper, more over the page, whose cards are black in either appearance.
-const PANEL = {
-  dark: { tint: 0.46, largeTint: 0.48, pageTint: 0.5, optics: { ...SLAB, tintColor: "#16181c" } },
-  light: { tint: 0.34, largeTint: 0.46, pageTint: 0.58, optics: { ...SLAB, tintColor: "#ffffff" } },
+// Everything on the desktop is this same clear glass.
+const CLEAR = { tint: 0.12, blur: 2, optics: { ...SLAB, tintColor: "#ffffff" } };
+
+// Panels need cover once page text is behind them, or when the chosen appearance
+// goes against the wallpaper: their text would not read on clear glass.
+const COVERED = {
+  dark: { tint: 0.5, optics: { ...SLAB, tintColor: "#16181c" } },
+  light: { tint: 0.58, optics: { ...SLAB, tintColor: "#ffffff" } },
 };
-
-// The dock and the menu bar are the same clear glass.
-const BAR = { tint: 0.12, blur: 2, optics: { ...SLAB, tintColor: "#ffffff" } };
 
 interface GlassSlabProps {
   tint: number;
@@ -46,6 +48,8 @@ interface GlassSlabProps {
   swell?: boolean;
   /** Follow the moving wallpaper. Off, it redraws only on scroll or movement. */
   live?: boolean;
+  /** Selector for what the glass leaves out. */
+  except?: string;
 }
 
 /**
@@ -53,7 +57,7 @@ interface GlassSlabProps {
  * keeps its plain frosted look where WebGL is missing or the visitor asked for
  * less transparency.
  */
-const GlassSlab = ({ tint, blur, optics, enabled = true, swell = false, live = true }: GlassSlabProps) => {
+const GlassSlab = ({ tint, blur, optics, enabled = true, swell = false, live = true, except = ABOVE }: GlassSlabProps) => {
   const wallpaperMoves = useAnimatedGraphics("video");
   const lessTransparency = useMediaQuery("(prefers-reduced-transparency: reduce)");
 
@@ -66,39 +70,29 @@ const GlassSlab = ({ tint, blur, optics, enabled = true, swell = false, live = t
       blur={blur}
       optics={optics}
       live={live && wallpaperMoves}
-      except={ABOVE}
+      except={except}
       disabled={!enabled || lessTransparency}
     />
   );
 };
 
-/**
- * For windows, Spotlight and cards: follows the light or dark appearance.
- * Large ones cover more of the page, so they soften and tint it more.
- */
+/** For windows, Spotlight, menus and cards. */
 export const PanelGlass = ({
   large = false,
   ...props
 }: Pick<GlassSlabProps, "enabled" | "live"> & { large?: boolean }) => {
   const appearance = useAppearance();
-  const { tint, largeTint, pageTint, optics } = PANEL[appearance];
-  // Light mode chosen over a dark scene needs as much cover as it does over the page.
-  const darkScene = useWallpaperStore((s) => !getWallpaper(s.currentId).darkText);
-  const overDark = useOverPage() || (appearance === "light" && darkScene);
-  return (
-    <GlassSlab
-      optics={optics}
-      tint={overDark ? pageTint : large ? largeTint : tint}
-      blur={large ? 13 : 3}
-      {...props}
-    />
-  );
+  const darkText = useWallpaperStore((s) => getWallpaper(s.currentId).darkText);
+  const suitsWallpaper = (appearance === "light") === darkText;
+  const glass =
+    useOverPage() || !suitsWallpaper ? { ...COVERED[appearance], blur: large ? 13 : 3 } : CLEAR;
+  return <GlassSlab {...glass} except={BEHIND_PANELS} {...props} />;
 };
 
-export const BarGlass = () => <GlassSlab {...BAR} />;
+export const BarGlass = () => <GlassSlab {...CLEAR} />;
 
 /** For buttons on the wallpaper: the same glass, which swells under the pointer. */
-export const ButtonGlass = () => <GlassSlab {...BAR} swell />;
+export const ButtonGlass = () => <GlassSlab {...CLEAR} swell />;
 
 /** Glass bends what is behind it, so it has to redraw when its element moves. */
 export const redrawGlass = (host: Element | null) =>

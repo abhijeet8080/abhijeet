@@ -106,6 +106,8 @@
   --os-ink: #fff;
   --os-accent-text: var(--os-accent);
   --os-panel: rgb(28 28 32 / 85%);
+  --os-shadow: 0 0 2px rgb(0 0 0 / 50%), 0 1px 4px rgb(0 0 0 / 65%), 0 0 12px rgb(0 0 0 / 50%);
+  --os-icon-shadow: drop-shadow(0 0 1px rgb(0 0 0 / 50%)) drop-shadow(0 1px 3px rgb(0 0 0 / 45%));
   /* Whatever sits right on the wallpaper: the name, buttons, menu bar, dock. */
   --wall-ink: 255 255 255;
   --wall-contrast: 0 0 0;
@@ -150,6 +152,8 @@
   --os-ink: #1d1d1f;
   --os-accent-text: color-mix(in srgb, var(--os-accent) 52%, black);
   --os-panel: rgb(246 247 249 / 88%);
+  --os-shadow: 0 0 2px white, 0 0 4px white, 0 0 8px white, 0 0 14px white;
+  --os-icon-shadow: drop-shadow(0 0 2px white) drop-shadow(0 0 4px white);
 }
 
 @layer base {

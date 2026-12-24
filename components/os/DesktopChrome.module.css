@@ -218,6 +218,40 @@ button.controlTile:hover {
   transition: --dock-tint 700ms ease;
 }
 
+/* The glass is clear, so text needs a shadow, as the name on the desktop does. */
+.slab[data-glass-ready] .slabPane {
+  font-weight: 500;
+  text-shadow: var(--os-shadow);
+}
+
+/* Browsers reset the shadow on form controls. */
+.slab[data-glass-ready] .slabPane :is(button, input) {
+  text-shadow: inherit;
+}
+
+.slab[data-glass-ready] .slabPane [class*="text-os-ink/"]:not(:disabled, :disabled *) {
+  color: var(--os-ink);
+}
+
+.slab[data-glass-ready] .slabPane svg {
+  filter: var(--os-icon-shadow);
+}
+
+/* These sit on a color of their own. */
+.slab[data-glass-ready] .slabPane :is(.accentFill, .accentFill *, .toggleIcon svg) {
+  filter: none;
+  text-shadow: none;
+}
+
+.slab[data-glass-ready] .slabPane .menuItem:is(:hover, :focus-visible):not(:disabled) {
+  color: white;
+  text-shadow: none;
+}
+
+.slab[data-glass-ready] .slabPane .menuItem:is(:hover, :focus-visible) span {
+  color: inherit;
+}
+
 /* The glass draws no shadow of its own. */
 .dockShelf[data-glass-ready]::before {
   position: absolute;
