@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { AppTile } from "@/components/common/app-tile";
 import { BackLink } from "@/components/common/back-link";
+import { pill } from "@/components/common/pill";
 import { demos } from "@/components/common/project-demo";
 import { wallHeading } from "@/components/common/wall-heading";
 import { Widget } from "@/components/common/widget";
@@ -55,7 +56,7 @@ export const ProjectGallery = () => (
                   <Link
                     href={`/projects/${slug}`}
                     aria-label={`Case study: ${name}`}
-                    className="inline-flex min-h-11 items-center rounded-full bg-white/20 px-6 font-semibold inset-ring inset-ring-[rgb(var(--wall-ink)/0.3)] outline-none hover:bg-white/30 focus-visible:ring-2 focus-visible:ring-current"
+                    className={pill}
                   >
                     Case study
                   </Link>

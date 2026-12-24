@@ -35,6 +35,10 @@ const WALLPAPER_PATHS = [
   "/projects",
   ...[...selected_works, ...works].map(({ slug }) => `/projects/${slug}`),
   "/resume",
+  "/about",
+  "/contact",
+  "/privacy",
+  "/blog",
 ];
 
 type PanelKind = "none" | "control" | "notifications" | "music";
